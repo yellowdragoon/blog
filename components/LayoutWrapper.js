@@ -30,7 +30,7 @@ const LayoutWrapper = ({ children }) => {
                 )}
               </div> */}
               <div className="text-primary-color dark:text-primary-color-dark flex items-center justify-between text-xl font-semibold">
-                {`~${router.asPath}`}
+                {`~${router.asPath.split(/[?#]/)[0]}`}
                 <span className="terminal-cursor" aria-hidden="true">
                   |
                 </span>
