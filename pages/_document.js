@@ -1,6 +1,11 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 class MyDocument extends Document {
   render() {
+    // Pages under /learn get their own manifest, so "Add to Home screen" opens the learning path.
+    const page = this.props.__NEXT_DATA__?.page || ''
+    const manifest = page.startsWith('/learn')
+      ? '/learn.webmanifest'
+      : '/static/favicons/site.webmanifest'
     return (
       <Html lang="en" className="scroll-smooth">
         <Head>
@@ -21,7 +26,7 @@ class MyDocument extends Document {
             sizes="16x16"
             href="/static/favicons/favicon-16x16.png"
           />
-          <link rel="manifest" href="/static/favicons/site.webmanifest" />
+          <link rel="manifest" href={manifest} />
           <meta name="msapplication-TileColor" content="#000000" />
           <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
           <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />

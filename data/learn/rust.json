@@ -1,0 +1,777 @@
+{
+  "title": "Rust, from scratch",
+  "intro": "For someone who already writes software. Eleven stages in order, each built from videos Hacker News commenters recommend, well-known Rust teachers, the Rust Book, and hands-on exercises.",
+  "goal": "Learn Rust from scratch, coming from general software engineering",
+  "stages": [
+    {
+      "id": "orient",
+      "title": "Why Rust, and how to learn it",
+      "goal": "Know what Rust is for, set up the toolchain, and pick a study rhythm.",
+      "error": null,
+      "items": [
+        {
+          "id": "5C_HPTJg5ek",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=5C_HPTJg5ek",
+          "title": "Rust in 100 Seconds",
+          "source": "Fireship",
+          "note": "A two-minute tour of what makes Rust different.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "A3AdN7U24iU",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=A3AdN7U24iU",
+          "title": "Rust: A Language for the Next 40 Years - Carol Nichols",
+          "source": "ChariotSolutions",
+          "note": "Carol Nichols' Philly ETE 2019 talk on what makes Rust unique. It covers memory safety, how editions let the language evolve without breaking code, and who relies on Rust in production.",
+          "hn": {
+            "why": "Cited as a talk about Rust's long-term outlook, and as the source of the rail-safety analogy for software safety.",
+            "recommenders": 0,
+            "mentions": 3
+          },
+          "minutes": 55,
+          "level": "intro"
+        },
+        {
+          "id": "2hXNd6x9sZs",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=2hXNd6x9sZs",
+          "title": "How to Learn Rust",
+          "source": "No Boilerplate",
+          "note": "Advice on how to study Rust, including leaning on the compiler and the Book.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "orient-3",
+          "kind": "do",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch01-00-getting-started.html",
+          "title": "Install rustup and rust-analyzer, then read Book ch. 1",
+          "source": "The Rust Book",
+          "note": "Get cargo new / cargo run working in your editor before anything else.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "syntax",
+      "title": "Syntax fast track",
+      "goal": "Read and write everyday Rust: bindings, functions, control flow, modules.",
+      "error": ["E0308", "mismatched types"],
+      "items": [
+        {
+          "id": "br3GIIQeefY",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=br3GIIQeefY",
+          "title": "Rust for the impatient",
+          "source": "No Boilerplate",
+          "note": "A dense syntax tour aimed at people who already program.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "WnWGO-tLtLA",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=WnWGO-tLtLA",
+          "title": "Introduction to Rust Part 1",
+          "source": "Ryan Levick",
+          "note": "A practical first session from a Microsoft engineer, building a small program.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "syntax-2",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch03-00-common-programming-concepts.html",
+          "title": "Book ch. 3: Common Programming Concepts",
+          "source": "The Rust Book",
+          "note": "Skim. You know most of this already.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "syntax-3",
+          "kind": "do",
+          "depth": "core",
+          "url": "https://github.com/rust-lang/rustlings",
+          "title": "Rustlings: variables, functions, if, primitive types",
+          "source": "Rustlings",
+          "note": "Small exercises that fail to compile until you fix them.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "zF34dRivLOw",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=zF34dRivLOw",
+          "title": "Rust Crash Course",
+          "source": "Traversy Media",
+          "note": "Optional second pass over the same ground if the first two didn't stick.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "ownership",
+      "title": "Ownership and borrowing",
+      "goal": "Predict when a value moves, when it is borrowed, and why the compiler refuses.",
+      "error": ["E0382", "borrow of moved value"],
+      "items": [
+        {
+          "id": "ownership-0",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+          "title": "Book ch. 4: Understanding Ownership",
+          "source": "The Rust Book",
+          "note": "Read this one slowly. Everything after builds on it.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "VFIOSWy93H0",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=VFIOSWy93H0",
+          "title": "Understanding Ownership in Rust",
+          "source": "Let's Get Rusty",
+          "note": "Walks through ch. 4 with diagrams of the stack and heap.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "usJDUSrcwqI",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=usJDUSrcwqI",
+          "title": "The Rust Survival Guide",
+          "source": "Let's Get Rusty",
+          "note": "The handful of ownership rules that cover most borrow-checker errors.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "ownership-3",
+          "kind": "do",
+          "depth": "core",
+          "url": "https://github.com/rust-lang/rustlings",
+          "title": "Rustlings: move_semantics, strings, vecs",
+          "source": "Rustlings",
+          "note": "Fight the borrow checker on small code first.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "types",
+      "title": "Structs, enums and errors",
+      "goal": "Model data with enums, match on it, and handle failure with Result and ?.",
+      "error": ["E0004", "non-exhaustive patterns"],
+      "items": [
+        {
+          "id": "types-0",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch06-00-enums.html",
+          "title": "Book ch. 5, 6 and 8: structs, enums, collections",
+          "source": "The Rust Book",
+          "note": "Enums with data are the feature to get comfortable with.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "wM6o70NAWUI",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=wM6o70NAWUI",
+          "title": "Error Handling in Rust",
+          "source": "Let's Get Rusty",
+          "note": "Result, Option, the ? operator, and when to panic.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "types-2",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch09-00-error-handling.html",
+          "title": "Book ch. 9: Error Handling",
+          "source": "The Rust Book",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "j-VQCYP7wyw",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=j-VQCYP7wyw",
+          "title": "Rust Error Handling - Best Practices",
+          "source": "Jeremy Chone",
+          "note": "How real projects structure error types, with and without thiserror.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "types-4",
+          "kind": "do",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch12-00-an-io-project.html",
+          "title": "Book ch. 12: build the minigrep CLI",
+          "source": "The Rust Book",
+          "note": "Your first complete program. Do it without copying.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "traits",
+      "title": "Traits, generics, closures, iterators",
+      "goal": "Write generic code with trait bounds and use iterator chains fluently.",
+      "error": ["E0277", "trait bound not satisfied"],
+      "items": [
+        {
+          "id": "T0Xfltu4h3A",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=T0Xfltu4h3A",
+          "title": "Traits in Rust",
+          "source": "Let's Get Rusty",
+          "note": "Defining and implementing traits, default methods, trait bounds.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "traits-1",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch10-00-generics.html",
+          "title": "Book ch. 10 and 13: generics, traits, closures, iterators",
+          "source": "The Rust Book",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "yozQ9C69pNs",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=yozQ9C69pNs",
+          "title": "Crust of Rust: Iterators",
+          "source": "Jon Gjengset",
+          "note": "Implements Iterator and flatten by hand. Your first Crust of Rust episode.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "dHkzSZnYXmk",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=dHkzSZnYXmk",
+          "title": "Crust of Rust: Functions, Closures, and Their Traits",
+          "source": "Jon Gjengset",
+          "note": "Fn, FnMut, FnOnce and what a closure actually is.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "xcygqF5LVmM",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=xcygqF5LVmM",
+          "title": "Crust of Rust: Dispatch and Fat Pointers",
+          "source": "Jon Gjengset",
+          "note": "Static vs dynamic dispatch, dyn Trait and vtables.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "lifetimes",
+      "title": "Lifetimes",
+      "goal": "Read and write lifetime annotations and know when you need them.",
+      "error": ["E0106", "missing lifetime specifier"],
+      "items": [
+        {
+          "id": "juIINGuZyBc",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=juIINGuZyBc",
+          "title": "Rust Lifetimes Finally Explained!",
+          "source": "Let's Get Rusty",
+          "note": "A short conceptual intro before the long session.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "rAl-9HwD858",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=rAl-9HwD858",
+          "title": "Crust of Rust: Lifetime Annotations",
+          "source": "Jon Gjengset",
+          "note": "In this first Crust of Rust episode, Jon Gjengset live-codes an example that needs multiple explicit lifetime annotations. Along the way he covers string types and generics over a custom trait.",
+          "hn": {
+            "why": "Recommended as a slow-paced, detailed live-coding session that makes lifetimes click once you are past Rust basics.",
+            "recommenders": 3,
+            "mentions": 4
+          },
+          "minutes": 93,
+          "level": "intermediate"
+        },
+        {
+          "id": "iVYWDIW71jk",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=iVYWDIW71jk",
+          "title": "Crust of Rust: Subtyping and Variance",
+          "source": "Jon Gjengset",
+          "note": "Why &'static T can be used where &'a T is expected, and when it can't.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "pointers",
+      "title": "Smart pointers and memory",
+      "goal": "Choose between Box, Rc, Arc, RefCell and friends deliberately.",
+      "error": ["E0596", "cannot borrow as mutable"],
+      "items": [
+        {
+          "id": "pointers-0",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch15-00-smart-pointers.html",
+          "title": "Book ch. 15: Smart Pointers",
+          "source": "The Rust Book",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "8O0Nt9qY_vo",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=8O0Nt9qY_vo",
+          "title": "Crust of Rust: Smart Pointers and Interior Mutability",
+          "source": "Jon Gjengset",
+          "note": "Builds Cell, RefCell and Rc from scratch.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "A4cKi7PTJSs",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=A4cKi7PTJSs",
+          "title": "Use Arc Instead of Vec",
+          "source": "Logan Smith",
+          "note": "A short, sharp lesson on picking the right owned type.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "TJOFSMpJdzg",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=TJOFSMpJdzg",
+          "title": "Crust of Rust: The Drop Check",
+          "source": "Jon Gjengset",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "concurrency",
+      "title": "Threads and shared state",
+      "goal": "Share data across threads safely and understand what Send and Sync promise.",
+      "error": ["E0373", "closure may outlive the current function"],
+      "items": [
+        {
+          "id": "concurrency-0",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://doc.rust-lang.org/book/ch16-00-concurrency.html",
+          "title": "Book ch. 16: Fearless Concurrency",
+          "source": "The Rust Book",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "yOezcP-XaIw",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=yOezcP-XaIw",
+          "title": "Crust of Rust: Send, Sync, and their implementors",
+          "source": "Jon Gjengset",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "b4mS5UPHh20",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=b4mS5UPHh20",
+          "title": "Crust of Rust: Channels",
+          "source": "Jon Gjengset",
+          "note": "Builds an mpsc channel from Mutex and Condvar.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "rMGWeSjctlY",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=rMGWeSjctlY",
+          "title": "Crust of Rust: Atomics and Memory Ordering",
+          "source": "Jon Gjengset",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "async",
+      "title": "Async Rust",
+      "goal": "Write async code with tokio and understand why Rust's async looks the way it does.",
+      "error": ["E0277", "future cannot be sent between threads safely"],
+      "items": [
+        {
+          "id": "lJ3NC-R3gSI",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=lJ3NC-R3gSI",
+          "title": "Rust's Journey to Async/Await",
+          "source": "InfoQ",
+          "note": "Steve Klabnik walks through the history of Rust and how its design evolved toward async/await, including the alternatives tried and dropped. He also discusses the difficulty of adding a major feature to a language.",
+          "hn": {
+            "why": "HN points to it to show how deliberately the Rust team arrived at async/await and why it was chosen over alternatives like green threads.",
+            "recommenders": 5,
+            "mentions": 5
+          },
+          "minutes": 49,
+          "level": "intermediate"
+        },
+        {
+          "id": "skos4B5x7qE",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=skos4B5x7qE",
+          "title": "RustLatam 2019 - Without Boats: Zero-Cost Async IO",
+          "source": "Rust Programming Language",
+          "note": "Without Boats, a Rust language team member, explains the design of Rust's async/await at RustLatam 2019. He covers the history and constraints behind zero-cost, allocation-free async state machines.",
+          "hn": {
+            "why": "Recommended during the await syntax debates for explaining the constraints that shaped Rust's async design.",
+            "recommenders": 5,
+            "mentions": 5
+          },
+          "minutes": 32,
+          "level": "intermediate"
+        },
+        {
+          "id": "ThjvMReOXYM",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=ThjvMReOXYM",
+          "title": "Crust of Rust: async/await",
+          "source": "Jon Gjengset",
+          "note": "Jon Gjengset's long live-coding Crust of Rust episode on async/await, focused on the mental model for using it rather than on Futures, Pin and Wakers internals. Topics include awaiting multiple futures, cancellation, executors and select.",
+          "hn": {
+            "why": "Recommended as a deep, practical dive for learning how Rust async works.",
+            "recommenders": 2,
+            "mentions": 3
+          },
+          "minutes": 154,
+          "level": "intermediate"
+        },
+        {
+          "id": "async-3",
+          "kind": "read",
+          "depth": "core",
+          "url": "https://tokio.rs/tokio/tutorial",
+          "title": "Tokio tutorial (build mini-redis)",
+          "source": "tokio.rs",
+          "note": "The official hands-on tutorial.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "o2ob8zkeq2s",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=o2ob8zkeq2s",
+          "title": "Decrusting the tokio crate",
+          "source": "Jon Gjengset",
+          "note": "A guided tour of tokio's API surface and how its pieces fit.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "DkMwYxfSYNQ",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=DkMwYxfSYNQ",
+          "title": "The Why, What, and How of Pinning in Rust",
+          "source": "Jon Gjengset",
+          "note": "Jon Gjengset's long live-coding stream explains Rust's Pin and Unpin types: why they exist, how they work, and how they connect to futures and async/await. It also covers moving from pre-pinning code to the new model.",
+          "hn": {
+            "why": "HN treats it as the definitive resource for understanding Pin semantics and lists it among async Rust learning materials.",
+            "recommenders": 3,
+            "mentions": 3
+          },
+          "minutes": 184,
+          "level": "advanced"
+        }
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Macros, unsafe and FFI",
+      "goal": "Read macro-heavy crates, know what unsafe actually permits, and call C.",
+      "error": ["E0133", "call to unsafe function requires unsafe block"],
+      "items": [
+        {
+          "id": "q6paRBbLgNw",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=q6paRBbLgNw",
+          "title": "Crust of Rust: Declarative Macros",
+          "source": "Jon Gjengset",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "QAz-maaH0KM",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=QAz-maaH0KM",
+          "title": "Rust NYC: Jon Gjengset - Demystifying unsafe code",
+          "source": "Rust Programming Language",
+          "note": "Jon Gjengset's Rust NYC talk explaining what `unsafe` in Rust actually means, why it is dangerous, and why it is sometimes necessary. He works through the Rustonomicon to separate fair concerns from overblown ones.",
+          "hn": {
+            "why": "HN recommends it as the best calm explanation of unsafe Rust, from a speaker commenters trust on the topic.",
+            "recommenders": 2,
+            "mentions": 3
+          },
+          "minutes": 29,
+          "level": "intermediate"
+        },
+        {
+          "id": "BI_bHCGRgMY",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=BI_bHCGRgMY",
+          "title": "Decrusting the serde crate",
+          "source": "Jon Gjengset",
+          "note": "How serde's traits and derive macros work, the crate you'll use most.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "pePqWoTnSmQ",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=pePqWoTnSmQ",
+          "title": "Crust of Rust: Build Scripts and Foreign-Function Interfaces (FFI)",
+          "source": "Jon Gjengset",
+          "note": null,
+          "hn": null,
+          "minutes": null,
+          "level": null
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "title": "Build something real",
+      "goal": "Ship a non-trivial project and see how an expert structures one.",
+      "error": null,
+      "items": [
+        {
+          "id": "jf_ddGnum_4",
+          "kind": "watch",
+          "depth": "core",
+          "url": "https://www.youtube.com/watch?v=jf_ddGnum_4",
+          "title": "Implementing (part of) a BitTorrent client in Rust",
+          "source": "Jon Gjengset",
+          "note": "Jon Gjengset's roughly four-hour live stream implementing part of a BitTorrent client in Rust, following CodeCrafters' test-guided challenge. He builds from scratch and shows idiomatic error handling along the way.",
+          "hn": {
+            "why": "HN recommends it as a comprehensive walkthrough of the build-your-own-BitTorrent challenge and as an introduction to CodeCrafters.",
+            "recommenders": 2,
+            "mentions": 5
+          },
+          "minutes": 249,
+          "level": "intermediate"
+        },
+        {
+          "id": "build-1",
+          "kind": "do",
+          "depth": "core",
+          "url": null,
+          "title": "Your project: a networked CLI tool or small service using tokio",
+          "source": "You",
+          "note": "Pick something you'd use. Clippy on, tests from day one.",
+          "hn": null,
+          "minutes": null,
+          "level": null
+        },
+        {
+          "id": "s19G6n0UjsM",
+          "kind": "watch",
+          "depth": "deep",
+          "url": "https://www.youtube.com/watch?v=s19G6n0UjsM",
+          "title": "Rust at speed — building a fast concurrent database",
+          "source": "Jon Gjengset",
+          "note": "A guest lecture Jon Gjengset gave at Two Sigma on using Rust for large, high-performance systems. It covers why Rust suits such projects, the Noria research database, a concurrent data structure used in it, and practical experience.",
+          "hn": {
+            "why": "HN points to it as a detailed, captivating talk by the Noria author, including a good explanation of deduplicating data between maps using unsafe.",
+            "recommenders": 2,
+            "mentions": 4
+          },
+          "minutes": 53,
+          "level": "advanced"
+        }
+      ]
+    }
+  ],
+  "shelf": [
+    {
+      "id": "aKLntZcp27M",
+      "kind": "watch",
+      "depth": "deep",
+      "url": "https://www.youtube.com/watch?v=aKLntZcp27M",
+      "title": "RustConf 2018 - Closing Keynote - Using Rust For Game Development by Catherine West",
+      "source": "Rust Programming Language",
+      "note": "Catherine West's RustConf 2018 closing keynote on building a game in Rust and organizing a large codebase. It builds up an entity component system and generational indices step by step.",
+      "hn": {
+        "why": "HN treats it as the go-to explanation of ECS, valuable even for people who don't use Rust.",
+        "recommenders": 9,
+        "mentions": 13
+      },
+      "minutes": 42,
+      "level": "intermediate"
+    },
+    {
+      "id": "4t1K66dMhWk",
+      "kind": "watch",
+      "depth": "deep",
+      "url": "https://www.youtube.com/watch?v=4t1K66dMhWk",
+      "title": "Rant: Entity systems and the Rust borrow checker ... or something.",
+      "source": "Jonathan Blow",
+      "note": "Jonathan Blow's hour-long livestreamed response to a RustConf 2018 closing keynote about entity systems in Rust. He argues that index-based entity systems amount to manual memory management that sidesteps the borrow checker, and he talks about friction for game developers.",
+      "hn": {
+        "why": "It is the standard citation in HN arguments over Rust for game development, the borrow checker and ECS designs, as a skeptical view from an experienced game developer.",
+        "recommenders": 3,
+        "mentions": 15
+      },
+      "minutes": 62,
+      "level": "advanced"
+    },
+    {
+      "id": "gSKTfG1GXYQ",
+      "kind": "watch",
+      "depth": "deep",
+      "url": "https://www.youtube.com/watch?v=gSKTfG1GXYQ",
+      "title": "Charlie Marsh: uv: An Extremely Fast Python Package Manager",
+      "source": "Jane Street",
+      "note": "Charlie Marsh of Astral explains how uv, a Rust Python package manager, got so fast. He covers allocators, concurrency, zero-copy tricks and the challenges of Python packaging.",
+      "hn": {
+        "why": "Recommended as a fascinating technical account of the optimizations behind uv's speed.",
+        "recommenders": 3,
+        "mentions": 4
+      },
+      "minutes": 41,
+      "level": "intermediate"
+    },
+    {
+      "id": "4KtotxNAwME",
+      "kind": "watch",
+      "depth": "deep",
+      "url": "https://www.youtube.com/watch?v=4KtotxNAwME",
+      "title": "The Truth about Rust/WebAssembly Performance",
+      "source": "Greg Johnston",
+      "note": "Leptos creator Greg Johnston examines Rust/WebAssembly frontend frameworks against JavaScript frameworks using the JS framework benchmark. He argues that WASM is no longer too slow for DOM-heavy rendering.",
+      "hn": {
+        "why": "Cited as evidence that DOM access is not the bottleneck for WebAssembly, and as an explanation of signals-based updates versus virtual DOM.",
+        "recommenders": 2,
+        "mentions": 8
+      },
+      "minutes": 30,
+      "level": "intermediate"
+    },
+    {
+      "id": "TGfQu0bQTKc",
+      "kind": "watch",
+      "depth": "deep",
+      "url": "https://www.youtube.com/watch?v=TGfQu0bQTKc",
+      "title": "Interview with Senior Rust Developer",
+      "source": "Kai Lentit",
+      "note": "A short comedy sketch by Kai Lentit lampooning an interview with a 'senior Rust developer' and Rust community stereotypes.",
+      "hn": {
+        "why": "HN posts it as a humorous aside in Rust debates, often to poke fun at Rust evangelism and community culture.",
+        "recommenders": 0,
+        "mentions": 5
+      },
+      "minutes": 10,
+      "level": "general"
+    }
+  ]
+}
