@@ -24,10 +24,14 @@ function formatMinutes(m) {
 
 function useProgress(pathId) {
   const lsKey = `learn-progress:${pathId}`
+  const url = `/api/learn/progress?path=${encodeURIComponent(pathId)}`
   const [progress, setProgress] = useState({})
   const [sync, setSync] = useState('loading')
   const remoteOk = useRef(false)
   const timer = useRef(null)
+  // Bumped on every local edit, so a fetch that started before an edit doesn't overwrite it.
+  const edits = useRef(0)
+  const saving = useRef(false)
 
   const writeLocal = useCallback(
     (p) => {
@@ -44,10 +48,11 @@ function useProgress(pathId) {
     (p) => {
       if (!remoteOk.current) return
       clearTimeout(timer.current)
+      saving.current = true
       setSync('saving')
       timer.current = setTimeout(async () => {
         try {
-          const res = await fetch(`/api/learn/progress?path=${encodeURIComponent(pathId)}`, {
+          const res = await fetch(url, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ progress: p }),
@@ -55,55 +60,82 @@ function useProgress(pathId) {
           setSync(res.ok ? 'synced' : 'error')
         } catch {
           setSync('error')
+        } finally {
+          saving.current = false
         }
       }, 500)
     },
-    [pathId]
+    [url]
   )
 
-  useEffect(() => {
-    let local = {}
-    try {
-      local = JSON.parse(localStorage.getItem(lsKey) || '{}') || {}
-    } catch {
-      local = {}
-    }
-    let cancelled = false
-    const fallBackToLocal = (state) => {
-      setProgress(local)
-      setSync(state)
-    }
-    ;(async () => {
+  // Fetch the account copy and show it. The account is the source of truth once reachable;
+  // the browser copy is only used when storage is off, or uploaded on a device's first sync.
+  const refresh = useCallback(
+    async ({ initial = false } = {}) => {
+      if (!initial && (!remoteOk.current || saving.current)) return
+      const editsAtStart = edits.current
+      let local = {}
       try {
-        const res = await fetch(`/api/learn/progress?path=${encodeURIComponent(pathId)}`)
-        if (cancelled) return
+        local = JSON.parse(localStorage.getItem(lsKey) || '{}') || {}
+      } catch {
+        local = {}
+      }
+      const fallBackToLocal = (state) => {
+        if (!initial) return setSync(state)
+        setProgress(local)
+        setSync(state)
+      }
+      try {
+        const res = await fetch(url, { cache: 'no-store' })
         if (res.status === 503) return fallBackToLocal('local')
         if (!res.ok) return fallBackToLocal('error')
-        const remote = await res.json()
-        if (cancelled) return
+        const remote = (await res.json()).progress || {}
+        if (edits.current !== editsAtStart) return
         remoteOk.current = true
-        const remoteEmpty = !remote.progress || Object.keys(remote.progress).length === 0
-        if (remoteEmpty && Object.keys(local).length) {
+        if (initial && Object.keys(remote).length === 0 && Object.keys(local).length) {
           setProgress(local)
           pushRemote(local) // first sync from this device: move browser progress to the account
         } else {
-          const merged = { ...local, ...remote.progress }
-          setProgress(merged)
-          writeLocal(merged)
+          setProgress(remote)
+          writeLocal(remote)
           setSync('synced')
         }
       } catch {
-        if (!cancelled) fallBackToLocal('error')
+        fallBackToLocal('error')
       }
-    })()
+    },
+    [lsKey, url, pushRemote, writeLocal]
+  )
+
+  useEffect(() => {
+    // refresh() only sets state after awaiting the fetch, so this doesn't render synchronously.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    refresh({ initial: true })
+    // Coming back to the page (another tab, app or device in between) picks up changes made elsewhere.
+    let last = 0
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - last < 2000) return
+      last = Date.now()
+      refresh()
+    }
+    document.addEventListener('visibilitychange', onReturn)
+    window.addEventListener('focus', onReturn)
+    // A page left open on screen gets no focus event when you tick something on your phone,
+    // so check quietly every 30 s while it's visible.
+    const poll = setInterval(() => {
+      if (document.visibilityState === 'visible') refresh()
+    }, 30000)
     return () => {
-      cancelled = true
+      document.removeEventListener('visibilitychange', onReturn)
+      window.removeEventListener('focus', onReturn)
+      clearInterval(poll)
       clearTimeout(timer.current)
     }
-  }, [lsKey, pathId, pushRemote, writeLocal])
+  }, [refresh])
 
   const setStatus = useCallback(
     (id, status) => {
+      edits.current += 1
       setProgress((prev) => {
         const next = { ...prev }
         if (status === 'todo') delete next[id]
