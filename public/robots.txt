@@ -3,3 +3,4 @@ Sitemap: https://www.henryli.dev/sitemap.xml
 User-agent: *
 Allow: /
 Disallow: /api/*
+Disallow: /learn
