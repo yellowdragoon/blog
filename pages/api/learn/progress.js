@@ -1,4 +1,4 @@
-import { getLearnSession } from '@/lib/learn/auth'
+import { getPrivateSession } from '@/lib/auth'
 import { PATHS, itemIds } from '@/lib/learn/paths'
 import {
   cleanProgress,
@@ -9,7 +9,7 @@ import {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
-  const session = await getLearnSession(req, res)
+  const session = await getPrivateSession(req, res)
   if (!session) return res.status(401).json({ error: 'Sign in to save progress.' })
 
   const pathId = String(req.query.path || '')

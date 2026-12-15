@@ -1,0 +1,268 @@
+import Link from 'next/link'
+import { useState } from 'react'
+import { formatDate } from '@/lib/gym/client'
+import { summariseSets } from '@/lib/gym/workout.mjs'
+
+const STEP = { barbell: 2.5, dumbbell: 1, machine: 2.5, cable: 2.5 }
+
+function Stepper({ label, value, onChange, step, inputMode, min = 0 }) {
+  const bump = (d) => {
+    const n = Number(value || 0) + d
+    onChange(String(Math.max(min, Math.round(n * 100) / 100)))
+  }
+  return (
+    <div className="flex min-w-0 flex-1 items-stretch overflow-hidden rounded-lg ring-1 ring-gray-300 dark:ring-gray-700">
+      <button
+        type="button"
+        onClick={() => bump(-step)}
+        className="w-9 shrink-0 text-lg text-gray-500 active:bg-gray-100 dark:active:bg-gray-800"
+        aria-label={`Less ${label}`}
+      >
+        −
+      </button>
+      <label className="flex min-w-0 flex-1 flex-col items-center justify-center py-1">
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value.replace(',', '.'))}
+          inputMode={inputMode}
+          className="w-full min-w-0 border-0 bg-transparent p-0 text-center text-lg font-semibold tabular-nums focus:ring-0"
+          aria-label={label}
+        />
+        <span className="text-[10px] uppercase tracking-wider text-gray-400">{label}</span>
+      </label>
+      <button
+        type="button"
+        onClick={() => bump(step)}
+        className="w-9 shrink-0 text-lg text-gray-500 active:bg-gray-100 dark:active:bg-gray-800"
+        aria-label={`More ${label}`}
+      >
+        +
+      </button>
+    </div>
+  )
+}
+
+export function NoteEditor({ note, onSave }) {
+  const [editing, setEditing] = useState(false)
+  const [text, setText] = useState(note || '')
+  if (!editing) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setText(note || '')
+          setEditing(true)
+        }}
+        className="block text-left text-sm text-gray-500 hover:text-gray-800 dark:hover:text-gray-200"
+      >
+        {note ? (
+          <span className="whitespace-pre-line">📝 {note}</span>
+        ) : (
+          '+ Add a note (machine settings, cues)'
+        )}
+      </button>
+    )
+  }
+  return (
+    <div className="space-y-2">
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={2}
+        maxLength={1000}
+        autoFocus
+        placeholder="Seat 4, pins at 3…"
+        className="w-full rounded-md border-gray-300 bg-transparent text-sm dark:border-gray-700"
+      />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onSave(text.trim())
+            setEditing(false)
+          }}
+          className="rounded-md bg-gray-900 px-3 py-1 text-sm text-white dark:bg-gray-100 dark:text-gray-900"
+        >
+          Save note
+        </button>
+        <button
+          type="button"
+          onClick={() => setEditing(false)}
+          className="px-3 py-1 text-sm text-gray-500"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** What to put in the inputs for the next set: this set last time, else what you just did. */
+function suggestion(entry, stats) {
+  const done = entry.sets
+  const last = stats?.last?.sets || []
+  const s = last[done.length] || done[done.length - 1] || last[last.length - 1]
+  return s ? { kg: String(s.kg), reps: String(s.reps) } : { kg: '', reps: '' }
+}
+
+export default function ExerciseCard({
+  exercise,
+  entry,
+  stats,
+  note,
+  onLog,
+  onUpdateSet,
+  onDeleteSet,
+  onRemove,
+  onNote,
+}) {
+  const [editing, setEditing] = useState(null) // id of the logged set being changed
+  const initial = suggestion(entry, stats)
+  const [kg, setKg] = useState(initial.kg)
+  const [reps, setReps] = useState(initial.reps)
+  // Move the inputs on to the next set's suggestion after a set is logged or removed, and when
+  // last time's numbers arrive (they load after the exercise is added).
+  const basis = `${entry.sets.length}|${stats?.last?.date || ''}`
+  const [prevBasis, setPrevBasis] = useState(basis)
+  if (prevBasis !== basis) {
+    setPrevBasis(basis)
+    const next = suggestion(entry, stats)
+    setKg(next.kg)
+    setReps(next.reps)
+    setEditing(null)
+  }
+
+  const kgN = Number(kg)
+  const repsN = Number(reps)
+  const valid = kg !== '' && kgN >= 0 && kgN <= 1000 && Number.isInteger(repsN) && repsN >= 1
+  const best = stats?.best
+  const last = stats?.last
+  const lastSet = last?.sets?.[entry.sets.length]
+
+  const submit = () => {
+    if (!valid) return
+    if (editing) {
+      onUpdateSet(editing, { kg: kgN, reps: repsN })
+      setEditing(null)
+      const next = suggestion(entry, stats)
+      setKg(next.kg)
+      setReps(next.reps)
+    } else onLog({ kg: kgN, reps: repsN })
+  }
+
+  return (
+    <section className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="truncate text-lg font-bold text-gray-900 dark:text-gray-100">
+            <Link href={`/gym/exercises/${exercise.id}`} className="hover:underline">
+              {exercise.name}
+            </Link>
+          </h2>
+          <p className="mt-0.5 text-xs text-gray-500">
+            {last ? (
+              <>
+                Last ({formatDate(last.date, { weekday: false })}): {summariseSets(last.sets)}
+              </>
+            ) : (
+              'First time logging this'
+            )}
+          </p>
+          {best?.heaviest && (
+            <p className="text-xs text-gray-500">
+              Best: {best.heaviest.kg} kg × {best.heaviest.reps}
+              {best.e1rm ? ` · est. 1RM ${best.e1rm.e1rm} kg` : ''}
+            </p>
+          )}
+        </div>
+        {entry.sets.length === 0 && (
+          <button
+            type="button"
+            onClick={onRemove}
+            className="shrink-0 text-sm text-gray-400 hover:text-red-600"
+            aria-label={`Remove ${exercise.name}`}
+          >
+            ✕
+          </button>
+        )}
+      </div>
+
+      <div className="mt-2">
+        <NoteEditor note={note} onSave={onNote} />
+      </div>
+
+      {entry.sets.length > 0 && (
+        <ol className="mt-3 divide-y divide-gray-100 dark:divide-gray-800">
+          {entry.sets.map((s, i) => {
+            const pb =
+              best?.heaviest &&
+              (s.kg > best.heaviest.kg ||
+                (s.kg === best.heaviest.kg && s.reps > best.heaviest.reps))
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditing(editing === s.id ? null : s.id)
+                    setKg(String(s.kg))
+                    setReps(String(s.reps))
+                  }}
+                  className={`flex w-full items-center gap-3 py-2 text-left ${editing === s.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}
+                >
+                  <span className="w-6 text-sm text-gray-400">{i + 1}</span>
+                  <span className="font-semibold tabular-nums">
+                    {s.kg ? `${s.kg} kg` : 'BW'} × {s.reps}
+                  </span>
+                  {pb && (
+                    <span className="rounded bg-green-100 px-1.5 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-300">
+                      PB
+                    </span>
+                  )}
+                  {s.note && <span className="truncate text-xs text-gray-500">{s.note}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+
+      <div className="mt-3 flex items-center gap-2">
+        <Stepper
+          label="kg"
+          value={kg}
+          onChange={setKg}
+          step={STEP[exercise.equipment] || 2.5}
+          inputMode="decimal"
+        />
+        <Stepper
+          label="reps"
+          value={reps}
+          onChange={setReps}
+          step={1}
+          inputMode="numeric"
+          min={1}
+        />
+        <button
+          type="button"
+          onClick={submit}
+          disabled={!valid}
+          className="h-12 w-14 shrink-0 rounded-lg bg-primary-600 px-4 text-lg font-bold text-white disabled:opacity-40"
+          aria-label={editing ? 'Save set' : `Log set ${entry.sets.length + 1}`}
+        >
+          {editing ? 'Save' : '✓'}
+        </button>
+      </div>
+      <p className="mt-1.5 text-xs text-gray-400">
+        {editing ? (
+          <button type="button" onClick={() => onDeleteSet(editing)} className="text-red-600">
+            Delete this set
+          </button>
+        ) : lastSet ? (
+          `Set ${entry.sets.length + 1} last time: ${lastSet.kg ? `${lastSet.kg} kg` : 'BW'} × ${lastSet.reps}`
+        ) : (
+          `Set ${entry.sets.length + 1}`
+        )}
+      </p>
+    </section>
+  )
+}

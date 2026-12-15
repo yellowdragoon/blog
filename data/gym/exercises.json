@@ -1,0 +1,271 @@
+{
+  "muscles": {
+    "chest": "Chest",
+    "shoulders": "Shoulders",
+    "back": "Back",
+    "biceps": "Biceps",
+    "triceps": "Triceps",
+    "legs": "Legs",
+    "core": "Core"
+  },
+  "exercises": [
+    {
+      "id": "barbell-bench-press",
+      "name": "Barbell Bench Press",
+      "muscle": "chest",
+      "equipment": "barbell",
+      "aliases": ["flat barbell bench press", "bench press"]
+    },
+    {
+      "id": "dumbbell-bench-press",
+      "name": "Dumbbell Bench Press",
+      "muscle": "chest",
+      "equipment": "dumbbell",
+      "aliases": ["flat dumbbell bench press"]
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "name": "Incline Dumbbell Press",
+      "muscle": "chest",
+      "equipment": "dumbbell",
+      "aliases": ["incline dumbbell bench press"]
+    },
+    {
+      "id": "machine-chest-fly",
+      "name": "Machine Chest Fly",
+      "muscle": "chest",
+      "equipment": "machine",
+      "aliases": ["pec deck", "pec deck fly", "chest fly machine", "pectoral machine"]
+    },
+    {
+      "id": "dumbbell-fly",
+      "name": "Dumbbell Fly",
+      "muscle": "chest",
+      "equipment": "dumbbell",
+      "aliases": ["flat dumbbell fly"]
+    },
+    {
+      "id": "push-up",
+      "name": "Push-Up",
+      "muscle": "chest",
+      "equipment": "bodyweight",
+      "aliases": ["push up", "pushup"]
+    },
+
+    {
+      "id": "machine-shoulder-press",
+      "name": "Machine Shoulder Press",
+      "muscle": "shoulders",
+      "equipment": "machine",
+      "aliases": ["shoulder press machine"]
+    },
+    {
+      "id": "seated-dumbbell-shoulder-press",
+      "name": "Seated Dumbbell Shoulder Press",
+      "muscle": "shoulders",
+      "equipment": "dumbbell",
+      "aliases": ["dumbbell shoulder press", "seated dumbbell press"]
+    },
+    {
+      "id": "dumbbell-lateral-raise",
+      "name": "Dumbbell Lateral Raise",
+      "muscle": "shoulders",
+      "equipment": "dumbbell",
+      "aliases": ["lateral raise", "side lateral raise", "lateral dumbbell raise"]
+    },
+    {
+      "id": "machine-rear-delt-fly",
+      "name": "Machine Rear Delt Fly",
+      "muscle": "shoulders",
+      "equipment": "machine",
+      "aliases": ["reverse pec deck", "reverse machine fly", "rear delt machine"]
+    },
+    {
+      "id": "dumbbell-rear-delt-fly",
+      "name": "Dumbbell Rear Delt Fly",
+      "muscle": "shoulders",
+      "equipment": "dumbbell",
+      "aliases": ["rear delt dumbbell fly", "bent over lateral raise"]
+    },
+    {
+      "id": "barbell-overhead-press",
+      "name": "Barbell Overhead Press",
+      "muscle": "shoulders",
+      "equipment": "barbell",
+      "aliases": ["overhead press", "standing barbell shoulder press", "ohp"]
+    },
+
+    {
+      "id": "lat-pulldown",
+      "name": "Lat Pulldown",
+      "muscle": "back",
+      "equipment": "cable",
+      "aliases": ["wide grip lat pulldown", "lat pull down"]
+    },
+    {
+      "id": "close-grip-lat-pulldown",
+      "name": "Close-Grip Lat Pulldown",
+      "muscle": "back",
+      "equipment": "cable",
+      "aliases": ["close grip lat pulldown"]
+    },
+    {
+      "id": "pull-up",
+      "name": "Pull-Up",
+      "muscle": "back",
+      "equipment": "bodyweight",
+      "aliases": ["pull up", "pullup"]
+    },
+    {
+      "id": "seated-cable-row",
+      "name": "Seated Cable Row",
+      "muscle": "back",
+      "equipment": "cable",
+      "aliases": ["cable row"]
+    },
+    {
+      "id": "one-arm-dumbbell-row",
+      "name": "One-Arm Dumbbell Row",
+      "muscle": "back",
+      "equipment": "dumbbell",
+      "aliases": ["dumbbell row", "single arm dumbbell row"]
+    },
+    {
+      "id": "barbell-row",
+      "name": "Barbell Row",
+      "muscle": "back",
+      "equipment": "barbell",
+      "aliases": ["bent over barbell row", "barbell bent over row"]
+    },
+
+    {
+      "id": "dumbbell-curl",
+      "name": "Dumbbell Curl",
+      "muscle": "biceps",
+      "equipment": "dumbbell",
+      "aliases": ["dumbbell bicep curl", "bicep curl"]
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Hammer Curl",
+      "muscle": "biceps",
+      "equipment": "dumbbell",
+      "aliases": ["dumbbell hammer curl"]
+    },
+    {
+      "id": "incline-dumbbell-curl",
+      "name": "Incline Dumbbell Curl",
+      "muscle": "biceps",
+      "equipment": "dumbbell",
+      "aliases": ["seated incline dumbbell curl"]
+    },
+    {
+      "id": "barbell-curl",
+      "name": "Barbell Curl",
+      "muscle": "biceps",
+      "equipment": "barbell",
+      "aliases": ["ez bar curl"]
+    },
+    {
+      "id": "cable-curl",
+      "name": "Cable Curl",
+      "muscle": "biceps",
+      "equipment": "cable",
+      "aliases": []
+    },
+
+    {
+      "id": "cable-triceps-pushdown",
+      "name": "Cable Triceps Pushdown",
+      "muscle": "triceps",
+      "equipment": "cable",
+      "aliases": ["tricep pushdown", "rope pushdown", "v-bar push down", "cable tricep extension"]
+    },
+    {
+      "id": "overhead-dumbbell-triceps-extension",
+      "name": "Overhead Dumbbell Triceps Extension",
+      "muscle": "triceps",
+      "equipment": "dumbbell",
+      "aliases": ["overhead tricep extension", "dumbbell overhead triceps extension"]
+    },
+    {
+      "id": "skull-crusher",
+      "name": "Skull Crusher",
+      "muscle": "triceps",
+      "equipment": "barbell",
+      "aliases": ["lying triceps extension", "ez-bar skullcrusher"]
+    },
+
+    {
+      "id": "leg-extension",
+      "name": "Leg Extension",
+      "muscle": "legs",
+      "equipment": "machine",
+      "aliases": ["leg extension machine"]
+    },
+    {
+      "id": "leg-curl",
+      "name": "Leg Curl",
+      "muscle": "legs",
+      "equipment": "machine",
+      "aliases": ["seated leg curl", "seated leg curl machine"]
+    },
+    {
+      "id": "goblet-squat",
+      "name": "Goblet Squat",
+      "muscle": "legs",
+      "equipment": "dumbbell",
+      "aliases": []
+    },
+    {
+      "id": "dumbbell-romanian-deadlift",
+      "name": "Dumbbell Romanian Deadlift",
+      "muscle": "legs",
+      "equipment": "dumbbell",
+      "aliases": ["dumbbell rdl"]
+    },
+    {
+      "id": "barbell-romanian-deadlift",
+      "name": "Barbell Romanian Deadlift",
+      "muscle": "legs",
+      "equipment": "barbell",
+      "aliases": ["romanian deadlift", "rdl"]
+    },
+    {
+      "id": "bulgarian-split-squat",
+      "name": "Bulgarian Split Squat",
+      "muscle": "legs",
+      "equipment": "dumbbell",
+      "aliases": ["dumbbell bulgarian split squat"]
+    },
+    {
+      "id": "dumbbell-lunge",
+      "name": "Dumbbell Lunge",
+      "muscle": "legs",
+      "equipment": "dumbbell",
+      "aliases": ["lunge", "walking lunge"]
+    },
+    {
+      "id": "dumbbell-calf-raise",
+      "name": "Dumbbell Calf Raise",
+      "muscle": "legs",
+      "equipment": "dumbbell",
+      "aliases": ["standing calf raise", "calf raise"]
+    },
+
+    {
+      "id": "cable-crunch",
+      "name": "Cable Crunch",
+      "muscle": "core",
+      "equipment": "cable",
+      "aliases": []
+    },
+    {
+      "id": "hanging-knee-raise",
+      "name": "Hanging Knee Raise",
+      "muscle": "core",
+      "equipment": "bodyweight",
+      "aliases": ["hanging leg raise"]
+    }
+  ]
+}
