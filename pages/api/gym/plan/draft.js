@@ -12,8 +12,8 @@ import {
   setDraft,
 } from '@/lib/gym/store'
 
-// Drafting takes Claude a minute or two.
-export const config = { maxDuration: 300 }
+// The Hobby plan caps functions at 60 seconds; the coach call itself stops at 55 (see coach.js).
+export const config = { maxDuration: 60 }
 
 const RECENT_DAYS = 90
 
