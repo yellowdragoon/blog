@@ -15,7 +15,7 @@
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "eslint --fix pages components lib layouts scripts",
     "prepare": "husky",
-    "test:learn": "node --test lib/learn/"
+    "test": "node --test lib/"
   },
   "license": "MIT",
   "engines": {

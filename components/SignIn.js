@@ -1,5 +1,6 @@
 import { signIn } from 'next-auth/react'
-import LearnHead from '@/components/learn/LearnHead'
+import PrivateHead from '@/components/PrivateHead'
+import { SECTIONS } from '@/lib/auth/sections'
 
 const ERRORS = {
   AccessDenied: 'That GitHub account doesn’t have access to this page.',
@@ -7,15 +8,16 @@ const ERRORS = {
   default: 'Sign-in didn’t work. Try again.',
 }
 
-export default function SignIn({ configured, callbackUrl, error }) {
+export default function SignIn({ configured, callbackUrl, section, error }) {
   const message = error ? ERRORS[error] || ERRORS.default : null
+  const { title, label } = SECTIONS[section] || SECTIONS.learn
   return (
     <>
-      <LearnHead title="Sign in · Learn" />
+      <PrivateHead title={`Sign in · ${label}`} />
       <div className="mx-auto max-w-md space-y-5 pb-16 pt-10">
         <p className="font-mono text-xs uppercase tracking-wider text-gray-500">Private</p>
         <h1 className="text-3xl font-extrabold tracking-tight text-gray-900 dark:text-gray-100">
-          Learning paths
+          {title}
         </h1>
         <p className="text-gray-600 dark:text-gray-400">
           This part of the site is private. Sign in with an allowed GitHub account to continue.

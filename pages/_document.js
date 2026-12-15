@@ -1,11 +1,13 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document'
 class MyDocument extends Document {
   render() {
-    // Pages under /learn get their own manifest, so "Add to Home screen" opens the learning path.
+    // Private sections get their own manifest, so "Add to Home screen" opens that section.
     const page = this.props.__NEXT_DATA__?.page || ''
     const manifest = page.startsWith('/learn')
       ? '/learn.webmanifest'
-      : '/static/favicons/site.webmanifest'
+      : page.startsWith('/gym')
+        ? '/gym.webmanifest'
+        : '/static/favicons/site.webmanifest'
     return (
       <Html lang="en" className="scroll-smooth">
         <Head>
