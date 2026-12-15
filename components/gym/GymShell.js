@@ -4,6 +4,7 @@ import PrivateHead from '@/components/PrivateHead'
 
 const TABS = [
   ['/gym', 'Today'],
+  ['/gym/plan', 'Plan'],
   ['/gym/history', 'History'],
   ['/gym/exercises', 'Exercises'],
 ]
@@ -20,9 +21,13 @@ export function SyncBadge({ state }) {
   if (!state) return null
   const [text, dot] = SYNC[state] || SYNC.loading
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-gray-500" role="status">
+    <span
+      className="inline-flex items-center gap-1.5 text-xs text-gray-500"
+      role="status"
+      title={text}
+    >
       <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden="true" />
-      {text}
+      <span className="sr-only sm:not-sr-only">{text}</span>
     </span>
   )
 }
@@ -41,7 +46,7 @@ export default function GymShell({ title, sync, children }) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium ${
+                className={`-mb-px border-b-2 px-2.5 py-2 text-sm font-medium ${
                   active
                     ? 'border-primary-500 text-gray-900 dark:text-gray-100'
                     : 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'

@@ -97,9 +97,15 @@ export function NoteEditor({ note, onSave }) {
   )
 }
 
-/** What to put in the inputs for the next set: this set last time, else what you just did. */
-function suggestion(entry, stats) {
+/**
+ * What to put in the inputs for the next set: the plan's target while there are planned sets
+ * left, else this set last time, else what you just did.
+ */
+function suggestion(entry, stats, target) {
   const done = entry.sets
+  if (target && done.length < target.reps.length) {
+    return { kg: String(target.kg), reps: String(target.reps[done.length]) }
+  }
   const last = stats?.last?.sets || []
   const s = last[done.length] || done[done.length - 1] || last[last.length - 1]
   return s ? { kg: String(s.kg), reps: String(s.reps) } : { kg: '', reps: '' }
@@ -115,18 +121,20 @@ export default function ExerciseCard({
   onDeleteSet,
   onRemove,
   onNote,
+  plan,
+  target,
 }) {
   const [editing, setEditing] = useState(null) // id of the logged set being changed
-  const initial = suggestion(entry, stats)
+  const initial = suggestion(entry, stats, target)
   const [kg, setKg] = useState(initial.kg)
   const [reps, setReps] = useState(initial.reps)
   // Move the inputs on to the next set's suggestion after a set is logged or removed, and when
   // last time's numbers arrive (they load after the exercise is added).
-  const basis = `${entry.sets.length}|${stats?.last?.date || ''}`
+  const basis = `${entry.sets.length}|${stats?.last?.date || ''}|${target ? `${target.kg}x${target.reps.join(',')}` : ''}`
   const [prevBasis, setPrevBasis] = useState(basis)
   if (prevBasis !== basis) {
     setPrevBasis(basis)
-    const next = suggestion(entry, stats)
+    const next = suggestion(entry, stats, target)
     setKg(next.kg)
     setReps(next.reps)
     setEditing(null)
@@ -144,7 +152,7 @@ export default function ExerciseCard({
     if (editing) {
       onUpdateSet(editing, { kg: kgN, reps: repsN })
       setEditing(null)
-      const next = suggestion(entry, stats)
+      const next = suggestion(entry, stats, target)
       setKg(next.kg)
       setReps(next.reps)
     } else onLog({ kg: kgN, reps: repsN })
@@ -168,6 +176,14 @@ export default function ExerciseCard({
               'First time logging this'
             )}
           </p>
+          {plan && target && (
+            <p className="mt-1 text-sm font-medium text-gray-800 dark:text-gray-200">
+              Plan: {plan.sets} ×{' '}
+              {plan.repMin === plan.repMax ? plan.repMin : `${plan.repMin}–${plan.repMax}`} @{' '}
+              {target.kg ? `${target.kg} kg` : 'bodyweight'}
+              <span className="block text-xs font-normal text-gray-500">{target.reason}</span>
+            </p>
+          )}
           {best?.heaviest && (
             <p className="text-xs text-gray-500">
               Best: {best.heaviest.kg} kg × {best.heaviest.reps}
@@ -257,6 +273,12 @@ export default function ExerciseCard({
           <button type="button" onClick={() => onDeleteSet(editing)} className="text-red-600">
             Delete this set
           </button>
+        ) : target && entry.sets.length < target.reps.length ? (
+          `Set ${entry.sets.length + 1} of ${target.reps.length}: aim for ${target.reps[entry.sets.length]} reps${
+            plan?.restSec ? ` · rest ${Math.round(plan.restSec / 30) / 2} min` : ''
+          }`
+        ) : target ? (
+          `Planned sets done. Extra set ${entry.sets.length + 1}?`
         ) : lastSet ? (
           `Set ${entry.sets.length + 1} last time: ${lastSet.kg ? `${lastSet.kg} kg` : 'BW'} × ${lastSet.reps}`
         ) : (
