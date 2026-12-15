@@ -6,6 +6,7 @@ const TABS = [
   ['/gym', 'Today'],
   ['/gym/plan', 'Plan'],
   ['/gym/history', 'History'],
+  ['/gym/progress', 'Progress'],
   ['/gym/exercises', 'Exercises'],
 ]
 
@@ -38,7 +39,7 @@ export default function GymShell({ title, sync, children }) {
     <>
       <PrivateHead title={`${title} · Gym`} />
       <div className="mx-auto max-w-xl pb-28">
-        <nav className="mb-6 flex items-center gap-1 border-b border-gray-200 dark:border-gray-800">
+        <nav className="mb-6 flex items-center border-b border-gray-200 dark:border-gray-800">
           {TABS.map(([href, label]) => {
             const active = href === '/gym' ? pathname === '/gym' : pathname.startsWith(href)
             return (
@@ -46,7 +47,7 @@ export default function GymShell({ title, sync, children }) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`-mb-px border-b-2 px-2.5 py-2 text-sm font-medium ${
+                className={`-mb-px border-b-2 px-2 py-2 text-sm font-medium sm:px-2.5 ${
                   active
                     ? 'border-primary-500 text-gray-900 dark:text-gray-100'
                     : 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
