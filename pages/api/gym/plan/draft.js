@@ -1,6 +1,8 @@
 import { gymRoute } from '@/lib/gym/api'
 import { coachConfigured, draftProgramme, summariseHistory } from '@/lib/gym/coach'
 import { isBuiltIn } from '@/lib/gym/library'
+import { summariseRuns } from '@/lib/gym/runs.mjs'
+import { getRuns } from '@/lib/gym/strava'
 import {
   cleanProfile,
   getDraft,
@@ -49,7 +51,9 @@ export default gymRoute({
     const exercises = library.exercises.filter(
       (e) => isBuiltIn(e.id) || (histories[e.id] || []).some((d) => d.date >= cutoff)
     )
-    const historyText = summariseHistory({ exercises: library.exercises, histories, workouts })
+    const today = new Date().toISOString().slice(0, 10)
+    const runs = await getRuns(uid)
+    const historyText = `${summariseHistory({ exercises: library.exercises, histories, workouts })}\n\n### Running (from Strava)\n${summariseRuns(runs, today)}`
 
     const next = await draftProgramme({
       profile: cleanProfile(profile || {}),

@@ -41,6 +41,28 @@ export default function ProgrammeView({ programme, names, targets }) {
           </ol>
         </section>
       ))}
+      {programme.running && (
+        <section className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <h3 className="font-bold text-gray-900 dark:text-gray-100">Running each week</h3>
+          {programme.running.summary && (
+            <p className="text-sm text-gray-500">{programme.running.summary}</p>
+          )}
+          <ul className="mt-2 divide-y divide-gray-100 dark:divide-gray-800">
+            {programme.running.sessions.map((s, i) => (
+              <li key={i} className="py-2">
+                <div className="flex items-baseline gap-2">
+                  <span className="flex-1 text-sm font-medium">{s.name}</span>
+                  <span className="text-sm tabular-nums text-gray-600 dark:text-gray-400">
+                    {s.minutes} min · {s.kind}
+                  </span>
+                </div>
+                {s.description && <p className="text-xs text-gray-500">{s.description}</p>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs text-gray-500">Record runs on Strava as usual.</p>
+        </section>
+      )}
       {programme.rationale && (
         <details className="rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-900">
           <summary className="cursor-pointer font-medium">Why this plan</summary>
