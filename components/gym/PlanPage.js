@@ -164,7 +164,7 @@ export default function PlanPage() {
           className="mb-6 rounded-md bg-gray-50 p-3 text-sm text-gray-700 dark:bg-gray-900 dark:text-gray-300"
           role="status"
         >
-          The coach is writing your plan from your profile and history. This takes a minute or two;
+          The coach is writing your plan from your profile and history. This takes up to a minute;
           keep this page open.
         </p>
       )}
