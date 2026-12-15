@@ -14,6 +14,7 @@ import {
   shiftDate,
   startRest,
   useLibrary,
+  usePlan,
   useWorkout,
   writeLocal,
 } from '@/lib/gym/client'
@@ -27,6 +28,8 @@ export default function WorkoutDay({ date: requested }) {
 
   const { library, update: updateLibrary } = useLibrary()
   const { workout, stats, sync, edit, loadStats } = useWorkout(date)
+  const { plan } = usePlan(date)
+  const programme = plan?.programme
   const [picking, setPicking] = useState(false)
   const [restFrom, setRestFrom] = useState(() => readLocal('rest-from'))
   const [recent, setRecent] = useState(() => readLocal('recent', []))
@@ -46,6 +49,20 @@ export default function WorkoutDay({ date: requested }) {
     const nextRecent = [exercise.id, ...recent.filter((id) => id !== exercise.id)].slice(0, 20)
     setRecent(nextRecent)
     writeLocal('recent', nextRecent)
+  }
+
+  /** Make this session a programme day: add its exercises and record which day it is. */
+  const startDay = (day) => {
+    edit(
+      (entries) => [
+        ...entries,
+        ...day.exercises
+          .filter((p) => !entries.some((e) => e.ex === p.ex))
+          .map((p) => ({ ex: p.ex, sets: [] })),
+      ],
+      { day: day.id }
+    )
+    loadStats(day.exercises.map((p) => p.ex))
   }
 
   const setsOf = (ex, fn) =>
@@ -75,6 +92,9 @@ export default function WorkoutDay({ date: requested }) {
 
   const isToday = date === today
   const totalSets = workout.entries.reduce((n, e) => n + e.sets.length, 0)
+  const dayPlan = programme?.days.find((d) => d.id === workout.day)
+  const nextUp =
+    programme && !workout.entries.length ? programme.days.find((d) => d.id === plan.next) : null
 
   return (
     <GymShell title={isToday ? 'Today' : formatDate(date)} sync={sync}>
@@ -101,6 +121,7 @@ export default function WorkoutDay({ date: requested }) {
                 Back to today
               </Link>
             )}
+            {dayPlan && ` · ${dayPlan.name}`}
             {totalSets > 0 && ` · ${totalSets} set${totalSets === 1 ? '' : 's'}`}
           </p>
         </div>
@@ -137,10 +158,56 @@ export default function WorkoutDay({ date: requested }) {
                 onDeleteSet={(id) => setsOf(entry.ex, (sets) => sets.filter((s) => s.id !== id))}
                 onRemove={() => edit((entries) => entries.filter((e) => e.ex !== entry.ex))}
                 onNote={(note) => saveNote(entry.ex, note)}
+                plan={dayPlan?.exercises.find((p) => p.ex === entry.ex)}
+                target={plan?.targets?.[workout.day]?.[entry.ex]}
               />
             )
           })}
-          {workout.entries.length === 0 && (
+          {nextUp && (
+            <section className="rounded-xl border-2 border-primary-500/60 p-4">
+              <p className="text-xs uppercase tracking-wider text-gray-500">Next on your plan</p>
+              <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">{nextUp.name}</h2>
+              {nextUp.focus && <p className="text-sm text-gray-500">{nextUp.focus}</p>}
+              <ul className="mt-2 text-sm text-gray-700 dark:text-gray-300">
+                {nextUp.exercises.map((p) => {
+                  const t = plan.targets?.[nextUp.id]?.[p.ex]
+                  return (
+                    <li key={p.ex} className="flex gap-2 py-0.5">
+                      <span className="flex-1">{byId[p.ex]?.name || p.ex}</span>
+                      <span className="tabular-nums text-gray-500">
+                        {p.sets} × {p.repMin === p.repMax ? p.repMin : `${p.repMin}–${p.repMax}`}
+                        {t?.kg ? ` @ ${t.kg} kg` : ''}
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+              <button
+                type="button"
+                onClick={() => startDay(nextUp)}
+                className="mt-3 w-full rounded-lg bg-primary-600 py-3 font-bold text-white"
+              >
+                Start {nextUp.name}
+              </button>
+              {programme.days.length > 1 && (
+                <p className="mt-2 text-center text-xs text-gray-500">
+                  Or do{' '}
+                  {programme.days
+                    .filter((d) => d.id !== nextUp.id)
+                    .map((d, i) => (
+                      <span key={d.id}>
+                        {i > 0 && ' / '}
+                        <button type="button" onClick={() => startDay(d)} className="underline">
+                          {d.name}
+                        </button>
+                      </span>
+                    ))}{' '}
+                  instead
+                </p>
+              )}
+            </section>
+          )}
+          {workout.entries.length === 0 && !nextUp && (
             <p className="py-6 text-center text-gray-500">
               {isToday ? 'Nothing logged yet today.' : 'Nothing logged on this day.'}
             </p>
