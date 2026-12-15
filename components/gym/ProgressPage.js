@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { BandBars, BarChart, LineChart, TableView } from './charts'
 import GymShell from './GymShell'
+import RunningSection from './RunningSection'
 import { formatDate, localToday, useProgress } from '@/lib/gym/client'
 
 const short = (d) =>
@@ -139,6 +140,8 @@ export default function ProgressPage() {
             })}
           </div>
         </Section>
+
+        <RunningSection today={today} />
       </div>
     </GymShell>
   )

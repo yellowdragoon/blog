@@ -175,9 +175,11 @@ export function BandBars({ rows, band, unit = '', title }) {
 
 /**
  * A line over time with a crosshair and tooltip. `points`: [{ date, value, tip }] oldest first.
- * The latest value is labelled at the end of the line.
+ * The latest value is labelled at the end of the line. `format` writes a value (default: as is + unit).
  */
-export function LineChart({ points, height = 110, title, unit = '' }) {
+export function LineChart({ points, height = 110, title, unit = '', format }) {
+  const show = format || ((v) => `${v}${unit}`)
+  const tick = format || ((v) => v)
   const [hover, setHover] = useState(null)
   const ref = useRef(null)
   const W = 320
@@ -227,7 +229,7 @@ export function LineChart({ points, height = 110, title, unit = '' }) {
           <g key={v}>
             <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} className={GRID} strokeWidth="1" />
             <text x={pad.l - 4} y={y(v) + 3} textAnchor="end" className={AXIS_TEXT}>
-              {v}
+              {tick(v)}
             </text>
           </g>
         ))}
@@ -244,8 +246,7 @@ export function LineChart({ points, height = 110, title, unit = '' }) {
           y={y(last.value) + 4}
           className="fill-gray-800 text-[11px] font-semibold dark:fill-gray-200"
         >
-          {last.value}
-          {unit}
+          {show(last.value)}
         </text>
         {h && (
           <g>
