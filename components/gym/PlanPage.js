@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import GymShell from '@/components/gym/GymShell'
+import ChatPlan from '@/components/gym/ChatPlan'
 import ProgrammeView from '@/components/gym/ProgrammeView'
 import { formatDate, localToday, useLibrary, usePlan } from '@/lib/gym/client'
 import { DEFAULT_EQUIPMENT } from '@/lib/gym/library'
@@ -90,7 +91,8 @@ function Section({ title, children, right }) {
 export default function PlanPage() {
   const [today] = useState(localToday)
   const { library } = useLibrary()
-  const { plan, error, busy, saveProfile, approve, discard, draft } = usePlan(today)
+  const { plan, error, busy, saveProfile, approve, discard, draft, paste, requestText } =
+    usePlan(today)
   const [editingProfile, setEditingProfile] = useState(false)
   const [feedback, setFeedback] = useState('')
   const names = useMemo(
@@ -195,15 +197,15 @@ export default function PlanPage() {
                 Discard
               </button>
             </div>
-            {coach && (
-              <div className="space-y-2">
-                <textarea
-                  value={feedback}
-                  onChange={(e) => setFeedback(e.target.value)}
-                  rows={2}
-                  className={field}
-                  placeholder="Want changes? e.g. “swap barbell rows for something easier on my back”"
-                />
+            <div className="space-y-2">
+              <textarea
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                rows={2}
+                className={field}
+                placeholder="Want changes? e.g. “swap barbell rows for something easier on my back”"
+              />
+              {coach && (
                 <button
                   type="button"
                   onClick={async () => {
@@ -214,8 +216,8 @@ export default function PlanPage() {
                 >
                   Redo with these changes
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </Section>
       )}
@@ -259,12 +261,43 @@ export default function PlanPage() {
               </>
             ) : (
               <p className="text-sm text-gray-500">
-                The coach isn’t set up on this deployment (no Anthropic API key).
+                The coach isn’t set up on this deployment (no Anthropic API key), but you can plan
+                in a Claude chat below.
               </p>
             )}
           </div>
         )}
       </Section>
+
+      {profile && (
+        <ChatPlan
+          requests={
+            pending
+              ? [
+                  [
+                    'revise',
+                    feedback.trim()
+                      ? 'Copy request: redo draft with my changes'
+                      : 'Copy request: redo this draft',
+                  ],
+                ]
+              : programme
+                ? [
+                    ['new', 'Copy request: new plan'],
+                    ['review', 'Copy request: review my progress'],
+                  ]
+                : [['new', 'Copy request: my plan']]
+          }
+          feedback={pending ? feedback : ''}
+          requestText={requestText}
+          paste={async (text) => {
+            const skipped = await paste(text)
+            if (skipped) setFeedback('')
+            return skipped
+          }}
+          busy={busy}
+        />
+      )}
     </GymShell>
   )
 }
