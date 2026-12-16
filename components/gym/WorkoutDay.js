@@ -6,7 +6,6 @@ import ExercisePicker from '@/components/gym/ExercisePicker'
 import GymShell from '@/components/gym/GymShell'
 import RestTimer from '@/components/gym/RestTimer'
 import {
-  api,
   formatDate,
   localToday,
   newId,
@@ -26,7 +25,7 @@ export default function WorkoutDay({ date: requested }) {
   const [today] = useState(localToday)
   const date = requested || today
 
-  const { library, update: updateLibrary } = useLibrary()
+  const { library, setNote } = useLibrary()
   const { workout, stats, sync, edit, loadStats } = useWorkout(date)
   const { plan } = usePlan(date)
   const programme = plan?.programme
@@ -73,14 +72,7 @@ export default function WorkoutDay({ date: requested }) {
     setRestFrom(startRest())
   }
 
-  const saveNote = async (ex, note) => {
-    updateLibrary((lib) => ({ ...lib, notes: { ...lib.notes, [ex]: note } }))
-    try {
-      await api('exercises', { method: 'PUT', body: { id: ex, note } })
-    } catch {
-      // The note stays on this phone; it's sent again next time it's edited.
-    }
-  }
+  const saveNote = (ex, note) => setNote(ex, note)
 
   if (!workout) {
     return (
@@ -229,12 +221,6 @@ export default function WorkoutDay({ date: requested }) {
           exclude={new Set(workout.entries.map((e) => e.ex))}
           onPick={addExercise}
           onClose={() => setPicking(false)}
-          onCreated={(exercise) =>
-            updateLibrary((lib) => ({
-              ...lib,
-              exercises: [...lib.exercises.filter((e) => e.id !== exercise.id), exercise],
-            }))
-          }
         />
       )}
 

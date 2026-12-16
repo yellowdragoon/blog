@@ -1,7 +1,7 @@
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import GymShell from '@/components/gym/GymShell'
-import { api, formatDate, readLocal, useLibrary, writeLocal } from '@/lib/gym/client'
+import { formatDate, useLibrary, useWorkoutList } from '@/lib/gym/client'
 import { summariseSets } from '@/lib/gym/workout.mjs'
 
 const PAGE = 20
@@ -9,30 +9,11 @@ const PAGE = 20
 /** Past workouts, newest first. */
 export default function WorkoutList() {
   const { library } = useLibrary()
-  const [workouts, setWorkouts] = useState(() => readLocal('recent-workouts'))
-  const [more, setMore] = useState(false)
-  const [error, setError] = useState(null)
-
-  const load = useCallback(
-    (before) =>
-      api(`workouts?limit=${PAGE}${before ? `&before=${before}` : ''}`).then(
-        ({ workouts: page }) => {
-          setWorkouts((w) => {
-            const next = before ? [...(w || []), ...page] : page
-            if (!before) writeLocal('recent-workouts', next)
-            return next
-          })
-          setMore(page.length === PAGE)
-          setError(null)
-        },
-        (e) => setError(e.message)
-      ),
-    []
-  )
-
-  useEffect(() => {
-    load()
-  }, [load])
+  const all = useWorkoutList()
+  const [shown, setShown] = useState(PAGE)
+  const workouts = all?.slice(0, shown)
+  const more = Boolean(all && all.length > shown)
+  const error = null
 
   const names = useMemo(
     () => Object.fromEntries((library?.exercises || []).map((e) => [e.id, e.name])),
@@ -84,7 +65,7 @@ export default function WorkoutList() {
       {more && (
         <button
           type="button"
-          onClick={() => load(workouts[workouts.length - 1].date)}
+          onClick={() => setShown((n) => n + PAGE)}
           className="mt-4 w-full rounded-lg py-3 text-sm font-medium text-gray-600 ring-1 ring-gray-300 dark:text-gray-300 dark:ring-gray-700"
         >
           Show older
