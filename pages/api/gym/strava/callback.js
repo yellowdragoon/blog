@@ -19,7 +19,7 @@ export default async function callback(req, res) {
     await syncRuns(session.uid)
     return back(res, 'connected')
   } catch (e) {
-    console.error('strava callback', e)
+    console.error('strava callback', e.name, e.message)
     return back(res, 'failed')
   }
 }

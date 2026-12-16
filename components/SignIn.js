@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { signIn } from 'next-auth/react'
 import PrivateHead from '@/components/PrivateHead'
 import { SECTIONS } from '@/lib/auth/sections'
@@ -47,6 +48,14 @@ export default function SignIn({ providers = [], callbackUrl, section, error }) 
           </div>
         ) : (
           <p className="text-sm text-gray-500">Sign-in isn’t set up on this deployment yet.</p>
+        )}
+        {section === 'gym' && (
+          <p className="text-sm text-gray-500">
+            Your training data is encrypted so only you can read it.{' '}
+            <Link href="/gym/privacy" className="underline">
+              How your data is kept private
+            </Link>
+          </p>
         )}
       </div>
     </>

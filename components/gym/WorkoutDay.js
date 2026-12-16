@@ -199,6 +199,21 @@ export default function WorkoutDay({ date: requested }) {
               )}
             </section>
           )}
+          {workout.entries.length === 0 && !nextUp && isToday && plan && !plan.profile && (
+            <section className="rounded-xl bg-gray-50 p-4 dark:bg-gray-900">
+              <h2 className="font-bold text-gray-900 dark:text-gray-100">Welcome</h2>
+              <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                Tell the coach your goals and how often you train, and it will draft a plan with
+                targets for each session. Or just add an exercise below and start logging.
+              </p>
+              <Link
+                href="/gym/plan"
+                className="mt-3 inline-block rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white dark:bg-gray-100 dark:text-gray-900"
+              >
+                Set up your plan
+              </Link>
+            </section>
+          )}
           {workout.entries.length === 0 && !nextUp && (
             <p className="py-6 text-center text-gray-500">
               {isToday ? 'Nothing logged yet today.' : 'Nothing logged on this day.'}
