@@ -261,8 +261,8 @@ export default function PlanPage() {
               </>
             ) : (
               <p className="text-sm text-gray-500">
-                The coach isn’t set up on this deployment (no Anthropic API key), but you can plan
-                in a Claude chat below.
+                The coach isn’t set up on this deployment (no Groq or Anthropic API key), but you
+                can plan in a Claude chat below.
               </p>
             )}
           </div>
