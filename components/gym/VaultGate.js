@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useHydrated, useVault } from '@/lib/gym/client'
 import {
@@ -87,7 +88,10 @@ function Setup({ vault }) {
         </h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">
           Your workouts are encrypted on this device before they’re saved, with a key only you hold.
-          Nobody else can read them, including whoever runs this site.
+          Nobody else can read them, including whoever runs this site.{' '}
+          <Link href="/gym/privacy" className="underline">
+            How it works
+          </Link>
         </p>
       </div>
 
