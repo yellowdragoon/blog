@@ -9,7 +9,7 @@ import {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
-  const session = await getPrivateSession(req, res)
+  const session = await getPrivateSession(req, res, 'learn')
   if (!session) return res.status(401).json({ error: 'Sign in to save progress.' })
 
   const pathId = String(req.query.path || '')
