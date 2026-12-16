@@ -10,7 +10,7 @@ export const config = { maxDuration: 60 }
 export default gymRoute({
   async POST(req, res, uid) {
     if (!coachConfigured())
-      throw new RangeError('The coach isn’t set up: ANTHROPIC_API_KEY is missing.')
+      throw new RangeError('The coach isn’t set up: add GROQ_API_KEY (free) or ANTHROPIC_API_KEY.')
     const { mode, feedback } = planRequestBody(req.body)
     const next = await draftProgramme(await coachInput(uid, mode, feedback))
     await setDraft(uid, next)
