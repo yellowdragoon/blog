@@ -4,6 +4,7 @@ import { signOut } from 'next-auth/react'
 import { useTheme } from 'next-themes'
 import { useRouter } from 'next/router'
 import PrivateHead from '@/components/PrivateHead'
+import VaultGate from '@/components/gym/VaultGate'
 
 const TABS = [
   ['/gym', 'Today'],
@@ -96,6 +97,13 @@ function AppMenu() {
         </div>
         <div className="border-t border-gray-200 dark:border-gray-800">
           <Link
+            href="/gym/security"
+            onClick={close}
+            className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            Security
+          </Link>
+          <Link
             href="/gym/import"
             onClick={close}
             className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800"
@@ -129,7 +137,7 @@ export default function GymShell({ title, sync, children }) {
           <SyncBadge state={sync} />
           <AppMenu />
         </div>
-        {children}
+        <VaultGate>{children}</VaultGate>
       </div>
       <nav
         aria-label="Gym"
