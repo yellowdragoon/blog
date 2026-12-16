@@ -261,3 +261,10 @@ input:-webkit-autofill:focus {
     opacity: 0;
   }
 }
+
+/* App pages: iOS zooms into any field under 16px when it is focused, so raise the small ones to 16px. */
+@media (max-width: 639px) {
+  .app-shell :is(input, textarea, select):is(.text-xs, .text-sm) {
+    font-size: 16px;
+  }
+}
