@@ -5,7 +5,7 @@ import { STATE_COOKIE, authorizeUrl, stravaConfigured } from '@/lib/gym/strava'
 // GET → off to Strava to approve read access to your activities, then back to ./callback.
 export default async function connect(req, res) {
   res.setHeader('Cache-Control', 'private, no-store')
-  const session = await getPrivateSession(req, res)
+  const session = await getPrivateSession(req, res, 'gym')
   if (!session) return res.redirect(302, '/signin?callbackUrl=%2Fgym%2Fprogress')
   if (!stravaConfigured()) return res.redirect(302, '/gym/progress?strava=not-set-up')
   const state = randomBytes(16).toString('hex')

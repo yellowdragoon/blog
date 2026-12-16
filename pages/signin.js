@@ -1,5 +1,5 @@
 import SignIn from '@/components/SignIn'
-import { authConfigured, getPrivateSession } from '@/lib/auth'
+import { getPrivateSession, signInProviders } from '@/lib/auth'
 import { sectionFor } from '@/lib/auth/sections'
 
 // NextAuth sends failed sign-ins here with ?error=…; everything else goes back to the private
@@ -13,12 +13,12 @@ const safeCallback = (url) =>
 export async function getServerSideProps({ req, res, query }) {
   res.setHeader('Cache-Control', 'private, no-store')
   const callbackUrl = safeCallback(query.callbackUrl)
-  if (!query.error || (await getPrivateSession(req, res))) {
+  if (!query.error || (await getPrivateSession(req, res, sectionFor(callbackUrl)))) {
     return { redirect: { destination: callbackUrl, permanent: false } }
   }
   return {
     props: {
-      configured: authConfigured(),
+      providers: signInProviders(),
       callbackUrl,
       section: sectionFor(callbackUrl),
       error: String(query.error),
