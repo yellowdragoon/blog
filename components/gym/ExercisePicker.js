@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
-import { api } from '@/lib/gym/client'
+import { useLibrary } from '@/lib/gym/client'
 import { slugify } from '@/lib/gym/library'
 
 /** A full-screen list to pick an exercise for today, with search and "add your own". */
-export default function ExercisePicker({ library, recent, exclude, onPick, onClose, onCreated }) {
+export default function ExercisePicker({ library, recent, exclude, onPick, onClose }) {
+  const { addExercise } = useLibrary()
   const [q, setQ] = useState('')
   const [muscle, setMuscle] = useState('chest')
   const [busy, setBusy] = useState(false)
@@ -37,9 +38,7 @@ export default function ExercisePicker({ library, recent, exclude, onPick, onClo
     setBusy(true)
     setError(null)
     try {
-      const { exercise } = await api('exercises', { method: 'POST', body: { name: q, muscle } })
-      onCreated(exercise)
-      onPick(exercise)
+      onPick(await addExercise({ name: q, muscle }))
     } catch (e) {
       setError(e.message)
     } finally {

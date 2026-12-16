@@ -12,6 +12,7 @@ import { Analytics } from '@vercel/analytics/next'
 import LayoutWrapper from '@/components/LayoutWrapper'
 import ScrollProgressBar from '@/components/ScrollProgressBar'
 import ScrollTop from '@/components/ScrollTop'
+import { openGymVault } from '@/lib/gym/client'
 
 NProgress.configure({ showSpinner: false })
 
@@ -41,6 +42,8 @@ const isApp = (pathname) => pathname === '/gym' || pathname.startsWith('/gym/')
 export default function App({ Component, pageProps }) {
   const { pathname } = useRouter()
   const app = isApp(pathname)
+  // Signed in to /gym: open your data on this device before the page reads it.
+  if (app && pageProps.me && typeof window !== 'undefined') openGymVault(pageProps.me)
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>
       <Head>

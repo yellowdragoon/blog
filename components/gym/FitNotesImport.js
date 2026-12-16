@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import GymShell from '@/components/gym/GymShell'
-import { api, formatDate, useLibrary, writeLocal } from '@/lib/gym/client'
+import { formatDate, importWorkouts, useLibrary } from '@/lib/gym/client'
 import { readFitNotes } from '@/lib/gym/fitnotes.mjs'
 import { cleanCustomExercise, matchExercise } from '@/lib/gym/library'
 
@@ -12,7 +12,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
  * Days already logged here are kept, so running it twice changes nothing.
  */
 export default function FitNotesImport() {
-  const { library, reload } = useLibrary()
+  const { library } = useLibrary()
   const [preview, setPreview] = useState(null)
   const [error, setError] = useState(null)
   const [state, setState] = useState('idle') // idle | importing | done
@@ -40,14 +40,10 @@ export default function FitNotesImport() {
     setState('importing')
     setError(null)
     try {
-      const r = await api('import', {
-        method: 'POST',
-        body: { exercises: preview.newExercises, workouts: preview.workouts },
-      })
-      setResult(r)
+      setResult(
+        await importWorkouts({ exercises: preview.newExercises, workouts: preview.workouts })
+      )
       setState('done')
-      writeLocal('recent-workouts', null)
-      reload()
     } catch (e) {
       setError(e.message)
       setState('idle')

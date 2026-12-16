@@ -1,8 +1,7 @@
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
 import { NoteEditor } from '@/components/gym/ExerciseCard'
 import GymShell from '@/components/gym/GymShell'
-import { api, formatDate, readLocal, useLibrary, writeLocal } from '@/lib/gym/client'
+import { formatDate, useExerciseHistory, useLibrary } from '@/lib/gym/client'
 import { e1rm, summariseSets } from '@/lib/gym/workout.mjs'
 
 function Stat({ label, value, sub }) {
@@ -17,28 +16,16 @@ function Stat({ label, value, sub }) {
 
 /** One exercise: your bests, your note, and every session you've done it. */
 export default function ExerciseHistory({ id }) {
-  const { library, update } = useLibrary()
-  const [data, setData] = useState(() => readLocal(`history:${id}`))
-  const [error, setError] = useState(null)
-
-  useEffect(() => {
-    api(`history?ex=${encodeURIComponent(id)}`)
-      .then((d) => {
-        setData(d)
-        writeLocal(`history:${id}`, d)
-      })
-      .catch((e) => setError(e.message))
-  }, [id])
+  const { library, setNote } = useLibrary()
+  const data = useExerciseHistory(id)
+  const error = null
 
   const exercise = library?.exercises.find((e) => e.id === id)
   const name = exercise?.name || id
   const best = data?.stats?.best
   const reps = best ? Object.entries(best.reps).sort(([a], [b]) => a - b) : []
 
-  const saveNote = async (note) => {
-    update((lib) => ({ ...lib, notes: { ...lib.notes, [id]: note } }))
-    await api('exercises', { method: 'PUT', body: { id, note } }).catch(() => {})
-  }
+  const saveNote = (note) => setNote(id, note)
 
   return (
     <GymShell title={name}>
