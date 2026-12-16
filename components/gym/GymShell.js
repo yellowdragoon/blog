@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
+import { signOut } from 'next-auth/react'
+import { useTheme } from 'next-themes'
 import { useRouter } from 'next/router'
 import PrivateHead from '@/components/PrivateHead'
 
@@ -33,13 +36,106 @@ export function SyncBadge({ state }) {
   )
 }
 
+const PAGE_BG = { light: '#ffffff', dark: '#000000' }
+
+// The status bar and browser chrome follow the page's own theme, not just the phone's setting.
+function useThemeColor() {
+  const { resolvedTheme } = useTheme()
+  useEffect(() => {
+    const colour = PAGE_BG[resolvedTheme]
+    if (!colour) return
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((m) => m.setAttribute('content', colour))
+  }, [resolvedTheme])
+}
+
+const THEMES = [
+  ['system', 'Auto'],
+  ['light', 'Light'],
+  ['dark', 'Dark'],
+]
+
+function AppMenu() {
+  const { theme, setTheme } = useTheme()
+  const ref = useRef(null)
+  const close = () => ref.current?.removeAttribute('open')
+  // Tapping anywhere else closes it, as an app menu would.
+  useEffect(() => {
+    const onDown = (e) => {
+      if (ref.current?.open && !ref.current.contains(e.target)) close()
+    }
+    document.addEventListener('pointerdown', onDown)
+    return () => document.removeEventListener('pointerdown', onDown)
+  }, [])
+  return (
+    <details ref={ref} className="relative">
+      <summary
+        className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-full text-xl leading-none text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 [&::-webkit-details-marker]:hidden"
+        aria-label="Menu"
+      >
+        ⋯
+      </summary>
+      <div className="absolute right-0 z-50 mt-1 w-52 overflow-hidden rounded-xl border border-gray-200 bg-white text-sm shadow-lg dark:border-gray-800 dark:bg-gray-900">
+        <div className="flex gap-1 p-2" role="group" aria-label="Theme">
+          {THEMES.map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setTheme(value)}
+              aria-pressed={theme === value}
+              className={`flex-1 rounded-md py-1.5 ${
+                theme === value
+                  ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900'
+                  : 'text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="border-t border-gray-200 dark:border-gray-800">
+          <Link
+            href="/gym/import"
+            onClick={close}
+            className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            Import from FitNotes
+          </Link>
+          <Link href="/" className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800">
+            Go to henryli.dev
+          </Link>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: '/gym' })}
+            className="block w-full px-4 py-3 text-left text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-800"
+          >
+            Sign out
+          </button>
+        </div>
+      </div>
+    </details>
+  )
+}
+
 export default function GymShell({ title, sync, children }) {
   const { pathname } = useRouter()
+  useThemeColor()
   return (
     <>
       <PrivateHead title={`${title} · Gym`} />
-      <div className="mx-auto max-w-xl pb-28">
-        <nav className="mb-6 flex items-center border-b border-gray-200 dark:border-gray-800">
+      <div className="mx-auto max-w-xl pb-[calc(10rem+env(safe-area-inset-bottom))] pt-[env(safe-area-inset-top)]">
+        <div className="flex h-12 items-center justify-end gap-2">
+          <SyncBadge state={sync} />
+          <AppMenu />
+        </div>
+        {children}
+      </div>
+      <nav
+        aria-label="Gym"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-gray-800 dark:bg-black/95"
+      >
+        <div className="mx-auto flex max-w-xl">
           {TABS.map(([href, label]) => {
             const active = href === '/gym' ? pathname === '/gym' : pathname.startsWith(href)
             return (
@@ -47,22 +143,22 @@ export default function GymShell({ title, sync, children }) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`-mb-px border-b-2 px-2 py-2 text-sm font-medium sm:px-2.5 ${
+                className={`flex h-14 flex-1 items-center justify-center text-[13px] font-medium ${
                   active
-                    ? 'border-primary-500 text-gray-900 dark:text-gray-100'
-                    : 'border-transparent text-gray-500 hover:text-gray-800 dark:hover:text-gray-200'
+                    ? 'text-primary-600 dark:text-primary-400'
+                    : 'text-gray-500 active:text-gray-900 dark:active:text-gray-100'
                 }`}
               >
-                {label}
+                <span
+                  className={`border-b-2 py-1 ${active ? 'border-current' : 'border-transparent'}`}
+                >
+                  {label}
+                </span>
               </Link>
             )
           })}
-          <span className="ml-auto pb-1">
-            <SyncBadge state={sync} />
-          </span>
-        </nav>
-        {children}
-      </div>
+        </div>
+      </nav>
     </>
   )
 }

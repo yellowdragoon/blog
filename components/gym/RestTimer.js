@@ -42,7 +42,8 @@ export default function RestTimer({ startedAt, onDismiss }) {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+    // Sits just above the tab bar (3.5rem tall, plus the home-indicator inset).
+    <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-40 px-4 pb-3">
       <div
         className={`mx-auto flex max-w-xl items-center gap-3 rounded-xl px-4 py-3 shadow-lg ${
           over

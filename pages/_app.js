@@ -5,7 +5,7 @@ import 'katex/dist/katex.css'
 import '@fontsource/inter/variable-full.css'
 import { ThemeProvider } from 'next-themes'
 import Head from 'next/head'
-import Router from 'next/router'
+import Router, { useRouter } from 'next/router'
 import NProgress from 'nprogress'
 import siteMetadata from '@/data/siteMetadata'
 import { Analytics } from '@vercel/analytics/next'
@@ -35,18 +35,34 @@ const defaultTheme = {
   },
 }
 
+// Installed sections run like apps: no blog header, footer or scroll extras around them.
+const isApp = (pathname) => pathname === '/gym' || pathname.startsWith('/gym/')
+
 export default function App({ Component, pageProps }) {
+  const { pathname } = useRouter()
+  const app = isApp(pathname)
   return (
     <ThemeProvider attribute="class" defaultTheme={siteMetadata.theme}>
-      <ScrollProgressBar color="#DE1D8D" />
-      <ScrollTop />
       <Head>
-        <meta content="width=device-width, initial-scale=1" name="viewport" />
+        <meta
+          content={`width=device-width, initial-scale=1${app ? ', viewport-fit=cover' : ''}`}
+          name="viewport"
+        />
       </Head>
       <Analytics />
-      <LayoutWrapper>
-        <Component {...pageProps} />
-      </LayoutWrapper>
+      {app ? (
+        <div className="app-shell min-h-screen px-4 sm:px-6">
+          <Component {...pageProps} />
+        </div>
+      ) : (
+        <>
+          <ScrollProgressBar color="#DE1D8D" />
+          <ScrollTop />
+          <LayoutWrapper>
+            <Component {...pageProps} />
+          </LayoutWrapper>
+        </>
+      )}
     </ThemeProvider>
   )
 }
