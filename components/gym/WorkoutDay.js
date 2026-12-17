@@ -31,6 +31,8 @@ export default function WorkoutDay({ date: requested }) {
   const programme = plan?.programme
   const [picking, setPicking] = useState(false)
   const [restFrom, setRestFrom] = useState(() => readLocal('rest-from'))
+  // The planned rest after the last set logged (seconds), or null for an exercise not in the plan.
+  const [restPlanned, setRestPlanned] = useState(() => readLocal('rest-planned'))
   const [recent, setRecent] = useState(() => readLocal('recent', []))
 
   const byId = useMemo(
@@ -67,8 +69,21 @@ export default function WorkoutDay({ date: requested }) {
   const setsOf = (ex, fn) =>
     edit((entries) => entries.map((e) => (e.ex === ex ? { ...e, sets: fn(e.sets) } : e)))
 
+  /** The plan's rest for an exercise: today's plan day first, else any day that has it. */
+  const plannedRest = (ex) => {
+    const days = [dayPlan, ...(programme?.days || [])].filter(Boolean)
+    for (const day of days) {
+      const p = day.exercises.find((e) => e.ex === ex)
+      if (p?.restSec) return p.restSec
+    }
+    return null
+  }
+
   const log = (ex, set) => {
     setsOf(ex, (sets) => [...sets, { id: newId(), ...set }])
+    const planned = plannedRest(ex)
+    setRestPlanned(planned)
+    writeLocal('rest-planned', planned)
     setRestFrom(startRest())
   }
 
@@ -263,6 +278,7 @@ export default function WorkoutDay({ date: requested }) {
       {isToday && (
         <RestTimer
           startedAt={restFrom}
+          planned={restPlanned}
           onDismiss={() => {
             setRestFrom(null)
             writeLocal('rest-from', null)
