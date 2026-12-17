@@ -74,6 +74,18 @@ export default function WorkoutDay({ date: requested }) {
 
   const saveNote = (ex, note) => setNote(ex, note)
 
+  /** Remove the whole day (started by accident, or a demo): an empty day is deleted, so the plan moves back. */
+  const deleteWorkout = () => {
+    const sets = workout.entries.reduce((n, e) => n + e.sets.length, 0)
+    const what = sets ? `${sets} set${sets === 1 ? '' : 's'}` : 'its exercises'
+    if (!window.confirm(`Delete this workout and ${what}? This can’t be undone.`)) return
+    edit(() => [])
+    if (isToday) {
+      setRestFrom(null)
+      writeLocal('rest-from', null)
+    }
+  }
+
   if (!workout) {
     return (
       <GymShell title="Today" sync="loading">
@@ -226,6 +238,15 @@ export default function WorkoutDay({ date: requested }) {
           >
             + Add exercise
           </button>
+          {workout.entries.length > 0 && (
+            <button
+              type="button"
+              onClick={deleteWorkout}
+              className="w-full py-3 text-sm text-red-600 dark:text-red-400"
+            >
+              Delete this workout
+            </button>
+          )}
         </div>
       )}
 

@@ -191,16 +191,21 @@ export default function ExerciseCard({
             </p>
           )}
         </div>
-        {entry.sets.length === 0 && (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="shrink-0 text-sm text-gray-400 hover:text-red-600"
-            aria-label={`Remove ${exercise.name}`}
-          >
-            ✕
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => {
+            const n = entry.sets.length
+            if (
+              n === 0 ||
+              window.confirm(`Remove ${exercise.name} and its ${n} set${n === 1 ? '' : 's'}?`)
+            )
+              onRemove()
+          }}
+          className="-mr-2 -mt-1 h-10 w-10 shrink-0 text-gray-400 hover:text-red-600"
+          aria-label={`Remove ${exercise.name}`}
+        >
+          ✕
+        </button>
       </div>
 
       <div className="mt-2">
@@ -215,7 +220,7 @@ export default function ExerciseCard({
               (s.kg > best.heaviest.kg ||
                 (s.kg === best.heaviest.kg && s.reps > best.heaviest.reps))
             return (
-              <li key={s.id}>
+              <li key={s.id} className="flex items-center">
                 <button
                   type="button"
                   onClick={() => {
@@ -223,7 +228,7 @@ export default function ExerciseCard({
                     setKg(String(s.kg))
                     setReps(String(s.reps))
                   }}
-                  className={`flex w-full items-center gap-3 py-2 text-left ${editing === s.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}
+                  className={`flex min-w-0 flex-1 items-center gap-3 py-2 text-left ${editing === s.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}
                 >
                   <span className="w-6 text-sm text-gray-400">{i + 1}</span>
                   <span className="font-semibold tabular-nums">
@@ -236,13 +241,21 @@ export default function ExerciseCard({
                   )}
                   {s.note && <span className="truncate text-xs text-gray-500">{s.note}</span>}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => onDeleteSet(s.id)}
+                  className="-mr-2 h-10 w-10 shrink-0 text-sm text-gray-400 hover:text-red-600"
+                  aria-label={`Delete set ${i + 1}`}
+                >
+                  ✕
+                </button>
               </li>
             )
           })}
         </ol>
       )}
 
-      <div className="mt-3 flex items-center gap-2">
+      <div className="mt-3 flex items-stretch gap-2">
         <Stepper
           label="kg"
           value={kg}
@@ -262,17 +275,29 @@ export default function ExerciseCard({
           type="button"
           onClick={submit}
           disabled={!valid}
-          className="h-12 w-14 shrink-0 rounded-lg bg-primary-600 px-4 text-lg font-bold text-white disabled:opacity-40"
+          className="flex min-h-12 w-14 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white active:bg-primary-700 disabled:opacity-40"
           aria-label={editing ? 'Save set' : `Log set ${entry.sets.length + 1}`}
         >
-          {editing ? 'Save' : '✓'}
+          <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+            <path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         </button>
       </div>
       <p className="mt-1.5 text-xs text-gray-400">
         {editing ? (
-          <button type="button" onClick={() => onDeleteSet(editing)} className="text-red-600">
-            Delete this set
-          </button>
+          <>
+            Editing set {entry.sets.findIndex((s) => s.id === editing) + 1}: ✓ saves it ·{' '}
+            <button type="button" onClick={() => onDeleteSet(editing)} className="text-red-600">
+              Delete this set
+            </button>
+          </>
         ) : target && entry.sets.length < target.reps.length ? (
           `Set ${entry.sets.length + 1} of ${target.reps.length}: aim for ${target.reps[entry.sets.length]} reps${
             plan?.restSec ? ` · rest ${Math.round(plan.restSec / 30) / 2} min` : ''
