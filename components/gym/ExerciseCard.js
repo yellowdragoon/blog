@@ -97,6 +97,39 @@ export function NoteEditor({ note, onSave }) {
   )
 }
 
+function Check({ className }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+/** A set's number in a dot: filled once logged, outlined for the next, dashed for later ones. */
+function SetNumber({ n, state }) {
+  const style = {
+    plain: 'text-gray-400',
+    done: 'bg-green-600 text-white',
+    next: 'ring-2 ring-primary-500 text-primary-600 dark:text-primary-400',
+    upcoming: 'border border-dashed border-gray-300 text-gray-400 dark:border-gray-600',
+  }[state]
+  return (
+    <span
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold tabular-nums ${style}`}
+      aria-hidden="true"
+    >
+      {n}
+    </span>
+  )
+}
+
 /**
  * What to put in the inputs for the next set: the plan's target while there are planned sets
  * left, else this set last time, else what you just did.
@@ -147,6 +180,17 @@ export default function ExerciseCard({
   const last = stats?.last
   const lastSet = last?.sets?.[entry.sets.length]
 
+  // The plan's sets for today: how many, and whether they're all logged.
+  const planned = plan && target ? target.reps.length : 0
+  const done = planned > 0 && entry.sets.length >= planned
+  const upcoming = planned
+    ? target.reps.slice(entry.sets.length).map((r, i) => ({
+        n: entry.sets.length + i + 1,
+        kg: target.kg,
+        reps: r,
+      }))
+    : []
+
   const submit = () => {
     if (!valid) return
     if (editing) {
@@ -159,14 +203,36 @@ export default function ExerciseCard({
   }
 
   return (
-    <section className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+    <section
+      className={`rounded-xl border p-4 transition-colors ${
+        done
+          ? 'border-green-500 bg-green-50/60 dark:border-green-600 dark:bg-green-950/30'
+          : 'border-gray-200 dark:border-gray-800'
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-lg font-bold text-gray-900 dark:text-gray-100">
-            <Link href={`/gym/exercises/${exercise.id}`} className="hover:underline">
-              {exercise.name}
-            </Link>
-          </h2>
+          <div className="flex items-center gap-2">
+            <h2 className="truncate text-lg font-bold text-gray-900 dark:text-gray-100">
+              <Link href={`/gym/exercises/${exercise.id}`} className="hover:underline">
+                {exercise.name}
+              </Link>
+            </h2>
+            {planned > 0 &&
+              (done ? (
+                <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-green-600 px-2 py-0.5 text-xs font-semibold text-white">
+                  <Check className="h-3.5 w-3.5" />
+                  Done
+                </span>
+              ) : (
+                <span
+                  className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-gray-600 dark:bg-gray-800 dark:text-gray-300"
+                  aria-label={`${entry.sets.length} of ${planned} planned sets done`}
+                >
+                  {entry.sets.length} / {planned}
+                </span>
+              ))}
+          </div>
           <p className="mt-0.5 text-xs text-gray-500">
             {last ? (
               <>
@@ -212,7 +278,7 @@ export default function ExerciseCard({
         <NoteEditor note={note} onSave={onNote} />
       </div>
 
-      {entry.sets.length > 0 && (
+      {(entry.sets.length > 0 || upcoming.length > 0) && (
         <ol className="mt-3 divide-y divide-gray-100 dark:divide-gray-800">
           {entry.sets.map((s, i) => {
             const pb =
@@ -230,10 +296,13 @@ export default function ExerciseCard({
                   }}
                   className={`flex min-w-0 flex-1 items-center gap-3 py-2 text-left ${editing === s.id ? 'bg-primary-50 dark:bg-primary-900/20' : ''}`}
                 >
-                  <span className="w-6 text-sm text-gray-400">{i + 1}</span>
+                  <SetNumber n={i + 1} state={planned && i < planned ? 'done' : 'plain'} />
                   <span className="font-semibold tabular-nums">
                     {s.kg ? `${s.kg} kg` : 'BW'} × {s.reps}
                   </span>
+                  {planned > 0 && i >= planned && (
+                    <span className="text-xs font-medium text-gray-500">Extra</span>
+                  )}
                   {pb && (
                     <span className="rounded bg-green-100 px-1.5 text-xs font-medium text-green-800 dark:bg-green-900/40 dark:text-green-300">
                       PB
@@ -252,7 +321,33 @@ export default function ExerciseCard({
               </li>
             )
           })}
+          {upcoming.map((u, i) => (
+            <li
+              key={`planned-${u.n}`}
+              className="flex items-center gap-3 py-2"
+              aria-label={`Planned set ${u.n}: ${u.kg ? `${u.kg} kg` : 'bodyweight'} × ${u.reps}`}
+            >
+              <SetNumber n={u.n} state={i === 0 ? 'next' : 'upcoming'} />
+              <span
+                className={`tabular-nums ${i === 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}
+              >
+                {u.kg ? `${u.kg} kg` : 'BW'} × {u.reps}
+              </span>
+              {i === 0 && (
+                <span className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">
+                  Next
+                </span>
+              )}
+            </li>
+          ))}
         </ol>
+      )}
+
+      {done && (
+        <p className="mt-3 flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white">
+          <Check className="h-4 w-4 shrink-0" />
+          All {planned} planned sets done
+        </p>
       )}
 
       <div className="mt-3 flex items-stretch gap-2">
@@ -278,16 +373,7 @@ export default function ExerciseCard({
           className="flex min-h-12 w-14 shrink-0 items-center justify-center rounded-lg bg-primary-600 text-white active:bg-primary-700 disabled:opacity-40"
           aria-label={editing ? 'Save set' : `Log set ${entry.sets.length + 1}`}
         >
-          <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
-            <path
-              d="M5 12.5l4.5 4.5L19 7.5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
+          <Check className="h-6 w-6" />
         </button>
       </div>
       <p className="mt-1.5 text-xs text-gray-400">
@@ -303,7 +389,7 @@ export default function ExerciseCard({
             plan?.restSec ? ` · rest ${Math.round(plan.restSec / 30) / 2} min` : ''
           }`
         ) : target ? (
-          `Planned sets done. Extra set ${entry.sets.length + 1}?`
+          `Extra set ${entry.sets.length + 1}, if you’ve got more in you`
         ) : lastSet ? (
           `Set ${entry.sets.length + 1} last time: ${lastSet.kg ? `${lastSet.kg} kg` : 'BW'} × ${lastSet.reps}`
         ) : (
