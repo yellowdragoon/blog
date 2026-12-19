@@ -111,6 +111,13 @@ function AppMenu() {
             Privacy
           </Link>
           <Link
+            href="/gym/backup"
+            onClick={close}
+            className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800"
+          >
+            Backup
+          </Link>
+          <Link
             href="/gym/import"
             onClick={close}
             className="block px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-800"
