@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import ExerciseCard from '@/components/gym/ExerciseCard'
 import ExercisePicker from '@/components/gym/ExercisePicker'
 import GymShell from '@/components/gym/GymShell'
+import SessionSummary from '@/components/gym/SessionSummary'
 import RestTimer from '@/components/gym/RestTimer'
 import {
   formatDate,
@@ -111,6 +112,7 @@ export default function WorkoutDay({ date: requested }) {
 
   const isToday = date === today
   const totalSets = workout.entries.reduce((n, e) => n + e.sets.length, 0)
+  const names = Object.fromEntries(Object.values(byId).map((e) => [e.id, e.name]))
   const dayPlan = programme?.days.find((d) => d.id === workout.day)
   const nextUp =
     programme && !workout.entries.length ? programme.days.find((d) => d.id === plan.next) : null
@@ -182,6 +184,9 @@ export default function WorkoutDay({ date: requested }) {
               />
             )
           })}
+          {totalSets > 0 && (
+            <SessionSummary workout={workout} day={dayPlan} names={names} isPast={!isToday} />
+          )}
           {nextUp && (
             <section className="rounded-xl border-2 border-primary-500/60 p-4">
               <p className="text-xs uppercase tracking-wider text-gray-500">Next on your plan</p>
