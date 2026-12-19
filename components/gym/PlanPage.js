@@ -91,7 +91,7 @@ function Section({ title, children, right }) {
 export default function PlanPage() {
   const [today] = useState(localToday)
   const { library } = useLibrary()
-  const { plan, error, busy, saveProfile, approve, discard, draft, paste, requestText } =
+  const { plan, error, busy, saveProfile, approve, restore, discard, draft, paste, requestText } =
     usePlan(today)
   const [editingProfile, setEditingProfile] = useState(false)
   const [feedback, setFeedback] = useState('')
@@ -108,7 +108,7 @@ export default function PlanPage() {
     )
   }
 
-  const { profile, programme, draft: pending, coach } = plan
+  const { profile, programme, draft: pending, past, coach } = plan
   const showProfileForm = editingProfile || !profile
   const drafting = busy === 'draft'
 
@@ -175,7 +175,7 @@ export default function PlanPage() {
         <Section title={`Draft: ${pending.name}`}>
           <p className="mb-3 text-xs text-gray-500">
             Drafted {formatDate(pending.createdAt.slice(0, 10))}. Nothing changes until you approve
-            it.
+            it{programme ? ', and your current plan is kept so you can go back' : ''}.
           </p>
           <ProgrammeView programme={pending} names={names} />
           <div className="mt-4 space-y-3">
@@ -268,6 +268,44 @@ export default function PlanPage() {
           </div>
         )}
       </Section>
+
+      {past.length > 0 && (
+        <Section title="Past plans">
+          <ul className="space-y-2">
+            {past.map(({ key, programme: p }) => (
+              <li key={key} className="rounded-xl border border-gray-200 dark:border-gray-800">
+                <details>
+                  <summary className="cursor-pointer p-4">
+                    <span className="font-medium text-gray-900 dark:text-gray-100">{p.name}</span>
+                    <span className="block text-xs text-gray-500">
+                      {p.approvedAt && `${formatDate(p.approvedAt.slice(0, 10))} to `}
+                      {formatDate(p.endedAt.slice(0, 10))}
+                    </span>
+                  </summary>
+                  <div className="space-y-4 px-4 pb-4">
+                    <button
+                      type="button"
+                      disabled={Boolean(busy)}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Go back to “${p.name}”? Your current plan moves to Past plans.`
+                          )
+                        )
+                          restore(key)
+                      }}
+                      className="rounded-md bg-gray-900 px-4 py-2 text-sm text-white disabled:opacity-50 dark:bg-gray-100 dark:text-gray-900"
+                    >
+                      Use this plan again
+                    </button>
+                    <ProgrammeView programme={p} names={names} />
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
       {profile && (
         <ChatPlan
