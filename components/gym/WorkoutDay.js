@@ -5,6 +5,7 @@ import ExerciseCard from '@/components/gym/ExerciseCard'
 import ExercisePicker from '@/components/gym/ExercisePicker'
 import GymShell from '@/components/gym/GymShell'
 import RestTimer from '@/components/gym/RestTimer'
+import SwapPicker from '@/components/gym/SwapPicker'
 import {
   formatDate,
   localToday,
@@ -12,11 +13,13 @@ import {
   readLocal,
   shiftDate,
   startRest,
+  useHistories,
   useLibrary,
   usePlan,
   useWorkout,
   writeLocal,
 } from '@/lib/gym/client'
+import { alternatives, standIn, swapEntries } from '@/lib/gym/swap.mjs'
 
 /** The logging screen for one day (today unless ?date= is given). */
 export default function WorkoutDay({ date: requested }) {
@@ -29,7 +32,10 @@ export default function WorkoutDay({ date: requested }) {
   const { workout, stats, sync, edit, loadStats } = useWorkout(date)
   const { plan } = usePlan(date)
   const programme = plan?.programme
+  const histories = useHistories()
   const [picking, setPicking] = useState(false)
+  // The exercise being swapped: { ex, all } with `all` when choosing from the whole library.
+  const [swapping, setSwapping] = useState(null)
   const [restFrom, setRestFrom] = useState(() => readLocal('rest-from'))
   // The planned rest after the last set logged (seconds), or null for an exercise not in the plan.
   const [restPlanned, setRestPlanned] = useState(() => readLocal('rest-planned'))
@@ -69,8 +75,42 @@ export default function WorkoutDay({ date: requested }) {
   const setsOf = (ex, fn) =>
     edit((entries) => entries.map((e) => (e.ex === ex ? { ...e, sets: fn(e.sets) } : e)))
 
+  const swap = (to) => {
+    edit((entries) => swapEntries(entries, swapping.ex, to.id))
+    setSwapping(null)
+  }
+
+  /** The plan item and target for an entry, whether it's the planned exercise or a stand-in. */
+  const planOf = (entry) => {
+    const item = dayPlan?.exercises.find((p) => p.ex === (entry.for || entry.ex))
+    if (!item) return {}
+    if (!entry.for) {
+      const target = plan.targets?.[workout.day]?.[entry.ex]
+      // Swapped part-way: the stand-in has the rest of the sets, so this one is finished.
+      const handedOver = target && workout.entries.some((e) => e.for === entry.ex)
+      return {
+        plan: item,
+        target: handedOver ? { ...target, reps: target.reps.slice(0, entry.sets.length) } : target,
+      }
+    }
+    const exercise = byId[entry.ex]
+    if (!exercise) return {}
+    // Other exercises on the same kit know its heaviest weight (the biggest dumbbell, say).
+    const maxKg = programme.days
+      .flatMap((d) => d.exercises)
+      .filter((p) => p.maxKg && byId[p.ex]?.equipment === exercise.equipment)
+      .reduce((max, p) => Math.max(max, p.maxKg), 0)
+    return standIn(item, {
+      exercise,
+      history: (histories[entry.ex] || []).filter((d) => d.date < date),
+      done: workout.entries.find((e) => e.ex === entry.for)?.sets.length || 0,
+      maxKg: maxKg || null,
+    })
+  }
+
   /** The plan's rest for an exercise: today's plan day first, else any day that has it. */
-  const plannedRest = (ex) => {
+  const plannedRest = (logged) => {
+    const ex = workout.entries.find((e) => e.ex === logged)?.for || logged
     const days = [dayPlan, ...(programme?.days || [])].filter(Boolean)
     for (const day of days) {
       const p = day.exercises.find((e) => e.ex === ex)
@@ -177,8 +217,9 @@ export default function WorkoutDay({ date: requested }) {
                 onDeleteSet={(id) => setsOf(entry.ex, (sets) => sets.filter((s) => s.id !== id))}
                 onRemove={() => edit((entries) => entries.filter((e) => e.ex !== entry.ex))}
                 onNote={(note) => saveNote(entry.ex, note)}
-                plan={dayPlan?.exercises.find((p) => p.ex === entry.ex)}
-                target={plan?.targets?.[workout.day]?.[entry.ex]}
+                onSwap={() => setSwapping({ ex: entry.ex, all: false })}
+                insteadOf={entry.for && (byId[entry.for]?.name || entry.for)}
+                {...planOf(entry)}
               />
             )
           })}
@@ -272,6 +313,30 @@ export default function WorkoutDay({ date: requested }) {
           exclude={new Set(workout.entries.map((e) => e.ex))}
           onPick={addExercise}
           onClose={() => setPicking(false)}
+        />
+      )}
+
+      {swapping && !swapping.all && library && (
+        <SwapPicker
+          exercise={byId[swapping.ex]}
+          planned={byId[workout.entries.find((e) => e.ex === swapping.ex)?.for]}
+          options={alternatives(byId[swapping.ex], library.exercises, {
+            exclude: new Set(workout.entries.flatMap((e) => [e.ex, e.for])),
+            histories,
+          })}
+          histories={histories}
+          onPick={swap}
+          onAll={() => setSwapping({ ...swapping, all: true })}
+          onClose={() => setSwapping(null)}
+        />
+      )}
+      {swapping?.all && library && (
+        <ExercisePicker
+          library={library}
+          recent={recent}
+          exclude={new Set(workout.entries.map((e) => e.ex))}
+          onPick={swap}
+          onClose={() => setSwapping(null)}
         />
       )}
 
