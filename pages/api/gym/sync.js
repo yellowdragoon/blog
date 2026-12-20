@@ -1,7 +1,9 @@
+import { recordActive } from '@/lib/gym/activity.mjs'
 import { gymRoute } from '@/lib/gym/api'
 import { hasLegacy } from '@/lib/gym/legacy'
 import { hasKeys } from '@/lib/gym/keys-store'
 import { applyChanges, changesSince, purgeReadable } from '@/lib/gym/vault-store'
+import { command } from '@/lib/redis'
 
 export const config = { api: { bodyParser: { sizeLimit: '2mb' } } }
 
@@ -12,7 +14,10 @@ export const config = { api: { bodyParser: { sizeLimit: '2mb' } } }
 export default gymRoute({
   async GET(req, res, uid) {
     const page = await changesSince(uid, req.query.since)
-    return { ...page, legacy: page.more ? false : await hasLegacy(uid) }
+    if (page.more) return { ...page, legacy: false }
+    // Every sync ends its reading here, so this is where "last active" is noted, once.
+    const [legacy] = await Promise.all([hasLegacy(uid), recordActive(uid, command)])
+    return { ...page, legacy }
   },
   async POST(req, res, uid) {
     return applyChanges(uid, req.body?.changes, { encryptedOnly: await hasKeys(uid) })
