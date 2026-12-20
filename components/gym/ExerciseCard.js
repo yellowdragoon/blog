@@ -137,7 +137,9 @@ function SetNumber({ n, state }) {
 function suggestion(entry, stats, target) {
   const done = entry.sets
   if (target && done.length < target.reps.length) {
-    return { kg: String(target.kg), reps: String(target.reps[done.length]) }
+    // A stand-in you've never done has no target weight: you choose, then it carries on.
+    const kg = target.kg ?? done[done.length - 1]?.kg ?? ''
+    return { kg: String(kg), reps: String(target.reps[done.length]) }
   }
   const last = stats?.last?.sets || []
   const s = last[done.length] || done[done.length - 1] || last[last.length - 1]
@@ -154,6 +156,8 @@ export default function ExerciseCard({
   onDeleteSet,
   onRemove,
   onNote,
+  onSwap,
+  insteadOf,
   plan,
   target,
 }) {
@@ -186,7 +190,7 @@ export default function ExerciseCard({
   const upcoming = planned
     ? target.reps.slice(entry.sets.length).map((r, i) => ({
         n: entry.sets.length + i + 1,
-        kg: target.kg,
+        kg: target.kg ?? entry.sets[entry.sets.length - 1]?.kg ?? null,
         reps: r,
       }))
     : []
@@ -233,6 +237,11 @@ export default function ExerciseCard({
                 </span>
               ))}
           </div>
+          {insteadOf && (
+            <p className="text-xs font-medium text-primary-600 dark:text-primary-400">
+              Instead of {insteadOf} today
+            </p>
+          )}
           <p className="mt-0.5 text-xs text-gray-500">
             {last ? (
               <>
@@ -246,7 +255,7 @@ export default function ExerciseCard({
             <p className="mt-1 text-sm font-medium text-gray-800 dark:text-gray-200">
               Plan: {plan.sets} ×{' '}
               {plan.repMin === plan.repMax ? plan.repMin : `${plan.repMin}–${plan.repMax}`} @{' '}
-              {target.kg ? `${target.kg} kg` : 'bodyweight'}
+              {target.kg === null ? 'your choice' : target.kg ? `${target.kg} kg` : 'bodyweight'}
               <span className="block text-xs font-normal text-gray-500">{target.reason}</span>
             </p>
           )}
@@ -274,8 +283,20 @@ export default function ExerciseCard({
         </button>
       </div>
 
-      <div className="mt-2">
-        <NoteEditor note={note} onSave={onNote} />
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <NoteEditor note={note} onSave={onNote} />
+        </div>
+        {!done && (
+          <button
+            type="button"
+            onClick={onSwap}
+            className="-my-1 shrink-0 rounded-md px-2 py-1 text-sm text-gray-500 ring-1 ring-gray-300 dark:ring-gray-700"
+            aria-label={`Swap ${exercise.name} for something else`}
+          >
+            ⇄ Swap
+          </button>
+        )}
       </div>
 
       {(entry.sets.length > 0 || upcoming.length > 0) && (
@@ -325,13 +346,13 @@ export default function ExerciseCard({
             <li
               key={`planned-${u.n}`}
               className="flex items-center gap-3 py-2"
-              aria-label={`Planned set ${u.n}: ${u.kg ? `${u.kg} kg` : 'bodyweight'} × ${u.reps}`}
+              aria-label={`Planned set ${u.n}: ${u.kg === null ? 'you choose the weight' : u.kg ? `${u.kg} kg` : 'bodyweight'} × ${u.reps}`}
             >
               <SetNumber n={u.n} state={i === 0 ? 'next' : 'upcoming'} />
               <span
                 className={`tabular-nums ${i === 0 ? 'font-semibold text-gray-700 dark:text-gray-200' : 'text-gray-400 dark:text-gray-500'}`}
               >
-                {u.kg ? `${u.kg} kg` : 'BW'} × {u.reps}
+                {u.kg === null ? '– kg' : u.kg ? `${u.kg} kg` : 'BW'} × {u.reps}
               </span>
               {i === 0 && (
                 <span className="text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">
@@ -346,7 +367,7 @@ export default function ExerciseCard({
       {done && (
         <p className="mt-3 flex items-center gap-2 rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white">
           <Check className="h-4 w-4 shrink-0" />
-          All {planned} planned sets done
+          {planned === 1 ? 'Planned set done' : `All ${planned} planned sets done`}
         </p>
       )}
 
