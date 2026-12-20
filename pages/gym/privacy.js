@@ -54,7 +54,9 @@ export default function GymPrivacy() {
             </li>
             <li>
               <strong>That you use it:</strong> when your devices sync, and how many records you
-              have and roughly how big they are. Not what’s in them.
+              have and roughly how big they are. Not what’s in them. The time you last synced is
+              kept with your account’s internal id, to count how many people use the app. Only the
+              latest time is kept, not a history.
             </li>
             <li>
               <strong>Coach requests:</strong> when you tap “Draft my plan”, your profile, a summary
