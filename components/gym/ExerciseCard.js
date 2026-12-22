@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { useState } from 'react'
+import LoadingHelp from '@/components/gym/LoadingHelp'
 import { formatDate } from '@/lib/gym/client'
 import { summariseSets } from '@/lib/gym/workout.mjs'
 
@@ -369,6 +370,15 @@ export default function ExerciseCard({
           <Check className="h-4 w-4 shrink-0" />
           {planned === 1 ? 'Planned set done' : `All ${planned} planned sets done`}
         </p>
+      )}
+
+      {!done && (
+        <LoadingHelp
+          equipment={exercise.equipment}
+          kg={kgN}
+          step={STEP[exercise.equipment] || 2.5}
+          started={entry.sets.length > 0}
+        />
       )}
 
       <div className="mt-3 flex items-stretch gap-2">
