@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { readLocal, writeLocal } from '@/lib/gym/client'
+import { useWakeLock } from '@/lib/gym/wake-lock'
 
 const TARGETS = [60, 90, 120, 180]
+// Keep the screen on this long after the target, so you see it's time; then save the battery.
+const SCREEN_ON_AFTER = 20
 
 const mmss = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 
 /**
  * Counts up from your last logged set. Starts on its own when you log a set (`startedAt` changes),
- * buzzes once at the target where the phone supports it, and survives a reload.
+ * buzzes once at the target where the phone supports it, and survives a reload. The screen stays on
+ * until just after the target, as a phone with its screen off can't buzz.
  *
  * The target is the plan's rest for the exercise just logged (`planned`, seconds). Tapping it
  * changes this rest only; the next set goes back to the plan. For an exercise that isn't in the
@@ -32,6 +36,7 @@ export default function RestTimer({ startedAt, planned, onDismiss }) {
 
   const elapsed = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0
   const over = elapsed >= target
+  useWakeLock(Boolean(startedAt) && elapsed < target + SCREEN_ON_AFTER)
 
   useEffect(() => {
     if (over && buzzed.current !== startedAt) {
