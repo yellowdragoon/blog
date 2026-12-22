@@ -93,8 +93,8 @@ function Body({ summary, names, isPast }) {
  * What the day added up to. Open once every planned set is done, or when looking back at a past
  * day; folded away while you're still training.
  */
-export default function SessionSummary({ workout, day, names, isPast }) {
-  const summary = useSessionSummary(workout, day)
+export default function SessionSummary({ workout, day, upcoming, names, isPast }) {
+  const summary = useSessionSummary(workout, day, upcoming)
   if (!summary?.sets) return null
   if (!summary.complete && !isPast) {
     return (

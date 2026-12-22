@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { useMemo, useState } from 'react'
+import CoachFeedback from '@/components/gym/CoachFeedback'
 import ExerciseCard from '@/components/gym/ExerciseCard'
 import ExercisePicker from '@/components/gym/ExercisePicker'
 import GymShell from '@/components/gym/GymShell'
@@ -31,8 +32,9 @@ export default function WorkoutDay({ date: requested }) {
 
   const { library, setNote } = useLibrary()
   const { workout, stats, sync, edit, loadStats } = useWorkout(date)
-  const { plan } = usePlan(date)
-  const programme = plan?.programme
+  const { plan, undoAdjustment } = usePlan(date)
+  // The plan as it was for this session, even if you've changed it since because of it.
+  const { programme, targets } = plan?.session || {}
   const histories = useHistories()
   const [picking, setPicking] = useState(false)
   // The exercise being swapped: { ex, all } with `all` when choosing from the whole library.
@@ -86,7 +88,7 @@ export default function WorkoutDay({ date: requested }) {
     const item = dayPlan?.exercises.find((p) => p.ex === (entry.for || entry.ex))
     if (!item) return {}
     if (!entry.for) {
-      const target = plan.targets?.[workout.day]?.[entry.ex]
+      const target = targets?.[workout.day]?.[entry.ex]
       // Swapped part-way: the stand-in has the rest of the sets, so this one is finished.
       const handedOver = target && workout.entries.some((e) => e.for === entry.ex)
       return {
@@ -226,7 +228,17 @@ export default function WorkoutDay({ date: requested }) {
             )
           })}
           {totalSets > 0 && (
-            <SessionSummary workout={workout} day={dayPlan} names={names} isPast={!isToday} />
+            <SessionSummary
+              workout={workout}
+              day={dayPlan}
+              upcoming={plan?.programme?.days.find((d) => d.id === workout.day)}
+              names={names}
+              isPast={!isToday}
+            />
+          )}
+          {/* For today's session, or yesterday's if you didn't get round to it. */}
+          {totalSets > 0 && plan?.programme && plan.coach && date >= shiftDate(today, -1) && (
+            <CoachFeedback key={date} date={date} plan={plan} onUndo={undoAdjustment} />
           )}
           {nextUp && (
             <section className="rounded-xl border-2 border-primary-500/60 p-4">
@@ -235,7 +247,7 @@ export default function WorkoutDay({ date: requested }) {
               {nextUp.focus && <p className="text-sm text-gray-500">{nextUp.focus}</p>}
               <ul className="mt-2 text-sm text-gray-700 dark:text-gray-300">
                 {nextUp.exercises.map((p) => {
-                  const t = plan.targets?.[nextUp.id]?.[p.ex]
+                  const t = targets?.[nextUp.id]?.[p.ex]
                   return (
                     <li key={p.ex} className="flex gap-2 py-0.5">
                       <span className="flex-1">{byId[p.ex]?.name || p.ex}</span>
