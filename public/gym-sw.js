@@ -11,15 +11,23 @@ self.addEventListener('push', (event) => {
   )
 })
 
+// Take over /gym pages that are already open, such as the one where notifications were just turned
+// on: a worker can only navigate windows it controls.
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
 async function openFriends() {
-  const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  // Only windows this worker controls. A tap allows one focus or one new window, so focusing a window
+  // that then can't be navigated would leave no way to open Friends.
+  const windows = await self.clients.matchAll({ type: 'window' })
   const app = windows.find((w) => /^\/gym(\/|$)/.test(new URL(w.url).pathname))
   if (app) {
     try {
       await app.focus()
       return await app.navigate('/gym/friends')
     } catch {
-      // A window from before this worker started can't be moved: open another.
+      // The window may have just closed: try opening another.
     }
   }
   return self.clients.openWindow('/gym/friends')
