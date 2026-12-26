@@ -88,7 +88,8 @@ function Setup({ vault }) {
         </h1>
         <p className="mt-2 text-gray-600 dark:text-gray-400">
           Your workouts are encrypted on this device before they’re saved, with a key only you hold.
-          Nobody else can read them, including whoever runs this site.{' '}
+          Whoever runs this site can’t read them, and nobody else can unless you choose to share a
+          summary with friends.{' '}
           <Link href="/gym/privacy" className="underline">
             How it works
           </Link>

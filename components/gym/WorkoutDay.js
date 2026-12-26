@@ -21,6 +21,7 @@ import {
   useWorkout,
   writeLocal,
 } from '@/lib/gym/client'
+import { useShareWorkout } from '@/lib/gym/friends-client'
 import { alternatives, standIn, swapEntries } from '@/lib/gym/swap.mjs'
 
 /** The logging screen for one day (today unless ?date= is given). */
@@ -32,6 +33,7 @@ export default function WorkoutDay({ date: requested }) {
 
   const { library, setNote } = useLibrary()
   const { workout, stats, sync, edit, loadStats } = useWorkout(date)
+  useShareWorkout(workout, sync, date === today)
   const { plan, undoAdjustment } = usePlan(date)
   // The plan as it was for this session, even if you've changed it since because of it.
   const { programme, targets } = plan?.session || {}
