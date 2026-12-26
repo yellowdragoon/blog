@@ -66,6 +66,12 @@ export default function GymPrivacy() {
               copies the request for you to paste into your own chat.
             </li>
             <li>
+              <strong>Feedback after a session:</strong> if you tell the coach how it went, what you
+              said, that session, your plan and recent results for each exercise go the same way. If
+              you speak instead of typing, the recording goes to Groq to be turned into text. It’s
+              not stored or logged here.
+            </li>
+            <li>
               <strong>Strava, if you connect it:</strong> your runs and Strava access are stored on
               the server unencrypted, so the coach can use them. Disconnect Strava to delete them.
             </li>

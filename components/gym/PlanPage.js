@@ -91,8 +91,19 @@ function Section({ title, children, right }) {
 export default function PlanPage() {
   const [today] = useState(localToday)
   const { library } = useLibrary()
-  const { plan, error, busy, saveProfile, approve, restore, discard, draft, paste, requestText } =
-    usePlan(today)
+  const {
+    plan,
+    error,
+    busy,
+    saveProfile,
+    approve,
+    restore,
+    undoAdjustment,
+    discard,
+    draft,
+    paste,
+    requestText,
+  } = usePlan(today)
   const [editingProfile, setEditingProfile] = useState(false)
   const [feedback, setFeedback] = useState('')
   const names = useMemo(
@@ -228,7 +239,36 @@ export default function PlanPage() {
             <p className="mb-3 text-xs text-gray-500">
               Approved {formatDate(programme.approvedAt.slice(0, 10))}.
             </p>
-            <ProgrammeView programme={programme} names={names} targets={plan.targets} />
+            {programme.adjusted?.length > 0 && (
+              <details className="mb-4 rounded-lg bg-gray-50 p-3 text-sm dark:bg-gray-900" open>
+                <summary className="cursor-pointer font-medium">Changed after sessions</summary>
+                <ul className="mt-2 space-y-3">
+                  {[...programme.adjusted].reverse().map((a, i) => (
+                    <li key={i}>
+                      <p className="text-xs text-gray-500">
+                        {formatDate(a.date)} · “{a.said}”
+                      </p>
+                      <ul className="list-disc pl-5 text-gray-700 dark:text-gray-300">
+                        {a.changes.map((c) => (
+                          <li key={c}>{c}</li>
+                        ))}
+                      </ul>
+                    </li>
+                  ))}
+                </ul>
+                {plan.undo && (
+                  <button
+                    type="button"
+                    onClick={undoAdjustment}
+                    disabled={Boolean(busy)}
+                    className="mt-3 underline disabled:opacity-50"
+                  >
+                    Undo changes from {formatDate(plan.undo.date)}
+                  </button>
+                )}
+              </details>
+            )}
+            <ProgrammeView programme={programme} names={names} targets={plan.upcoming} />
           </>
         ) : (
           <p className="text-sm text-gray-600 dark:text-gray-400">

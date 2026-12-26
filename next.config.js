@@ -48,7 +48,8 @@ const securityHeaders = [
   // https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Feature-Policy
   {
     key: 'Permissions-Policy',
-    value: 'camera=(), microphone=(), geolocation=()',
+    // The microphone is for speaking feedback to the coach on /gym; no other site may use it here.
+    value: 'camera=(), microphone=(self), geolocation=()',
   },
 ]
 
