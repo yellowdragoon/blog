@@ -25,8 +25,8 @@ export default function GymPrivacy() {
           </h1>
           <p className="mt-2 text-gray-600 dark:text-gray-400">
             In short: your training log is encrypted on your phone with a key only you hold. The
-            person who runs this site (Henry) can’t read it. A few things are visible, and they’re
-            all listed here.
+            person who runs this site (Henry) can’t read it. Friends see a short summary, only if
+            you turn that on. A few things are visible, and they’re all listed here.
           </p>
         </div>
 
@@ -70,6 +70,27 @@ export default function GymPrivacy() {
               the server unencrypted, so the coach can use them. Disconnect Strava to delete them.
             </li>
           </ul>
+        </Section>
+
+        <Section title="Friends, if you turn it on">
+          <p>
+            Sharing is off until you turn it on. Then your device makes a small summary card and
+            encrypts it separately for each friend you’ve accepted, so only they can open it. The
+            card has the name you chose, your workouts per week, your last five sessions (date,
+            sets, volume, minutes and number of records) and up to six lifts (name, estimated
+            one-rep max and change). It never has your notes, bodyweight, goals, plan, runs or
+            individual sets.
+          </p>
+          <p>
+            The site can see who your friends are, when cards are sent, that you trained on a given
+            day, and the push address of each device with notifications on. It can’t see names or
+            what’s on a card. It also passes the keys between you and your friends, so this relies
+            on the site being honest, like the rest of the app.
+          </p>
+          <p>
+            Turning sharing off removes your friends and deletes the shared cards, though a friend
+            may already have seen them.
+          </p>
         </Section>
 
         <Section title="On your devices">

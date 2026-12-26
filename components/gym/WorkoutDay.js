@@ -20,6 +20,7 @@ import {
   useWorkout,
   writeLocal,
 } from '@/lib/gym/client'
+import { useShareWorkout } from '@/lib/gym/friends-client'
 import { alternatives, standIn, swapEntries } from '@/lib/gym/swap.mjs'
 
 /** The logging screen for one day (today unless ?date= is given). */
@@ -31,6 +32,7 @@ export default function WorkoutDay({ date: requested }) {
 
   const { library, setNote } = useLibrary()
   const { workout, stats, sync, edit, loadStats } = useWorkout(date)
+  useShareWorkout(workout, sync, date === today)
   const { plan } = usePlan(date)
   const programme = plan?.programme
   const histories = useHistories()

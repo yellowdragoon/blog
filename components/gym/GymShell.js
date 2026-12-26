@@ -5,12 +5,14 @@ import { useTheme } from 'next-themes'
 import { useRouter } from 'next/router'
 import PrivateHead from '@/components/PrivateHead'
 import VaultGate from '@/components/gym/VaultGate'
+import { turnOffPush } from '@/lib/gym/push-client'
 
 const TABS = [
   ['/gym', 'Today'],
   ['/gym/plan', 'Plan'],
   ['/gym/history', 'History'],
   ['/gym/progress', 'Progress'],
+  ['/gym/friends', 'Friends'],
   ['/gym/exercises', 'Exercises'],
 ]
 
@@ -129,7 +131,11 @@ function AppMenu() {
           </Link>
           <button
             type="button"
-            onClick={() => signOut({ callbackUrl: '/gym' })}
+            onClick={async () => {
+              // Whoever uses this device next shouldn't get your notifications.
+              await turnOffPush().catch(() => {})
+              signOut({ callbackUrl: '/gym' })
+            }}
             className="block w-full px-4 py-3 text-left text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-800"
           >
             Sign out
@@ -165,7 +171,7 @@ export default function GymShell({ title, sync, children }) {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`flex h-14 flex-1 items-center justify-center text-[13px] font-medium ${
+                className={`flex h-14 flex-1 items-center justify-center text-[11px] font-medium sm:text-[13px] ${
                   active
                     ? 'text-primary-600 dark:text-primary-400'
                     : 'text-gray-500 active:text-gray-900 dark:active:text-gray-100'
